@@ -39,10 +39,10 @@ svg{width:100%;height:110px;display:block}
 .legend .grade-key{height:12px;background:var(--grade)}
 .legend .hr-key{background:var(--hr)}
 .legend .play-key{height:14px;width:3px;background:var(--play)}
-.run-options{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.run-options{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .run-options label{display:flex;align-items:center;gap:6px}
 .run-options input[type=checkbox]{min-height:0;width:auto}
-.run-options select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px;min-height:42px}
+.run-options select{font:inherit;font-size:13px;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px;min-height:42px}
 .big{font-size:clamp(72px,19vw,170px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;text-align:center}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.duo b{display:block;font-size:clamp(44px,10vw,84px);line-height:1.1}
 .duo button{min-width:72px;min-height:60px;font-size:24px}.stats{text-align:center;color:var(--mut)}
@@ -115,7 +115,7 @@ svg{width:100%;height:110px;display:block}
 .picker-import input{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0;overflow:hidden}
 .picker-import:focus-within{outline:2px solid var(--speed);outline-offset:2px}
 .picker-export{min-height:46px;padding:8px 14px;font-size:15px;white-space:nowrap}
-.picker-help,#exportStatus{margin:0 0 10px;color:var(--mut);font-size:13px}
+#exportStatus{margin:0 0 10px;color:var(--mut);font-size:13px}
 #exportStatus:empty{display:none}
 .training-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
 .training-card{width:100%;min-height:80px;padding:10px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:border-color .15s,background .15s,transform .15s}
@@ -133,8 +133,9 @@ svg{width:100%;height:110px;display:block}
 #start{width:100%;font-size:22px;margin-bottom:12px}
 .dashboard-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:12px;align-items:stretch}
 .dashboard-grid>section{min-width:0}
-.dashboard-grid .training-grid{grid-template-columns:1fr}
-.dashboard-grid .training-card{min-height:0}
+.dashboard-grid .training-grid{grid-template-columns:1fr;grid-auto-rows:max-content;scrollbar-width:thin;scrollbar-color:#879ea6 var(--bg)}
+.dashboard-grid .training-card{min-height:62px;padding:8px 10px;gap:4px}
+.dashboard-grid .training-card[aria-pressed=true]{padding:7px 9px}
 .dashboard-grid .training-card-meta{flex-direction:row}
 .dashboard-grid .training-card-meta>span{flex-direction:row;gap:4px}
 .dashboard-grid .training-card-meta strong{font-size:12px}
@@ -142,7 +143,8 @@ svg{width:100%;height:110px;display:block}
 .dashboard-grid .picker-heading{margin-bottom:10px}
 .dashboard-grid .picker-search{flex-basis:100%}
 .dashboard-grid .picker-footer{display:block}
-.dashboard-grid .picker-actions{margin-top:8px}
+.dashboard-grid .picker-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.dashboard-grid .picker-actions button,.dashboard-grid .picker-actions .picker-import{min-width:0;min-height:40px;padding:6px 4px;font-size:13px;white-space:nowrap}
 .dashboard-grid #importStatus{display:block}
 .dashboard-grid #newTraining{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .connection-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
@@ -191,15 +193,17 @@ body:not(.running):not(.ending) main{max-width:1240px}
 }
 @media(max-width:450px){
  .connection-device{width:100%}
+ .dashboard-grid .picker-actions button,.dashboard-grid .picker-actions .picker-import{font-size:11px}
  .preview-actions{grid-template-columns:1fr 1fr}
  .preview-actions #editProgram{grid-column:1/-1}
  .history-entry{align-items:flex-start;flex-direction:column}
 }
+@media(max-width:360px){.dashboard-grid .picker-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:851px) and (min-height:500px) and (orientation:landscape){
  #dashboard .dashboard-grid{height:calc(100dvh - 245px);min-height:350px}
  #dashboard .dashboard-grid>section{margin:0;min-height:0;overflow:auto}
  #dashboard .picker-section{display:flex;flex-direction:column}
- #dashboard .training-grid{overflow:auto;align-content:start;min-height:70px;flex:1}
+ #dashboard .training-grid{overflow:auto;align-content:start;min-height:0;flex:1 1 0}
  #dashboard .dashboard-preview .preview-card svg{height:clamp(100px,19vh,160px);aspect-ratio:auto}
  #dashboard .program-summary{margin-bottom:10px}
  #dashboard .history-entry{margin-top:12px}
@@ -221,7 +225,7 @@ body:not(.running):not(.ending) main{max-width:1240px}
  #dashboard .dashboard-grid{height:calc(100dvh - 245px);grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}
  #dashboard .dashboard-grid>section{margin:0;min-height:0;overflow:auto}
  #dashboard .picker-section{display:flex;flex-direction:column}
- #dashboard .training-grid{overflow:auto;align-content:start;min-height:70px;flex:1}
+ #dashboard .training-grid{overflow:auto;align-content:start;min-height:0;flex:1 1 0}
  #dashboard .dashboard-preview .preview-card svg{height:180px;aspect-ratio:auto}
  #dashboard .program-summary{margin-bottom:10px}
  #dashboard .history-entry{margin-top:12px}
@@ -361,11 +365,11 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
     <select id="trainingSelect" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="">Séance en cours</option></select>
     <div id="trainingList" class="training-grid" role="group" aria-label="Séances disponibles"></div>
     <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><div class="picker-actions">
-     <label class="picker-import">Importer XML<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml"></label>
-     <button class="picker-export" id="exportXml" aria-describedby="exportHelp">Exporter XML</button>
-     <button id="renameTraining" disabled>Renommer</button><button id="deleteTraining" disabled>Supprimer la séance</button>
+     <button id="renameTraining" disabled>Renommer</button>
+     <label class="picker-import">Importer<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" aria-label="Importer une séance XML"></label>
+     <button class="picker-export" id="exportXml" aria-label="Exporter la séance XML">Exporter</button>
+     <button id="deleteTraining" disabled>Supprimer</button>
     </div></div>
-    <p class="picker-help" id="exportHelp">L’export contient la séance affichée, avec ses modifications.</p>
     <p id="exportStatus" role="status" aria-live="polite"></p>
    </section>
    <section class="dashboard-preview">
@@ -393,9 +397,8 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
     <details class="dashboard-settings"><summary>Paramètres de séance <span id="settingsSummary"></span></summary>
      <div class="run-options">
       <label><input id="voiceEnabled" type="checkbox" checked> Annonces vocales</label>
-      <label>Annoncer le prochain segment
-       <select id="voiceLead"><option value="3">3 secondes avant</option><option value="5">5 secondes avant</option><option value="10" selected>10 secondes avant</option></select>
-      </label><span id="voiceStatus" role="status"></span>
+      <select id="voiceLead" aria-label="Délai avant le prochain segment"><option value="3">3 secondes avant</option><option value="5">5 secondes avant</option><option value="10" selected>10 secondes avant</option></select>
+      <span id="voiceStatus" role="status"></span>
      </div>
      <div class="gps-settings"><label><span><input id="gps" type="checkbox" checked style="min-height:0;width:auto"> Ajouter une piste virtuelle de 400 m (aide Strava à garder le dénivelé)</span></label>
       <label>Position de la piste · Stade Jouhanisson, Le Quesnoy (latitude, longitude)<input id="pos" value="50.24522, 3.64779" style="width:260px"></label></div>

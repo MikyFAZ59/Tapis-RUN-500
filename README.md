@@ -21,11 +21,11 @@ Sur l'accueil, **Plein écran** agrandit l'application dans les navigateurs comp
 
 ## Export et import des séances
 
-Dans **Choisir une séance**, **Exporter XML** télécharge le programme affiché, y compris les modifications non enregistrées. Le fichier peut être réimporté avec **Importer XML** ; il conserve le nom de la séance ainsi que les types, noms, durées, vitesses et pentes de ses étapes. Chaque étape doit avoir une durée supérieure à zéro.
+Dans **Choisir une séance**, **Exporter** télécharge le programme affiché au format XML, y compris les modifications non enregistrées. Le fichier peut être réimporté avec **Importer** ; il conserve le nom de la séance ainsi que les types, noms, durées, vitesses et pentes de ses étapes. Chaque étape doit avoir une durée supérieure à zéro.
 
 ## Gérer les séances
 
-Sur l'accueil, choisissez une séance pour voir son profil et la démarrer, ou utilisez **Nouvelle séance** : un échauffement de 5 minutes à 10 km/h, sans pente, est ajouté automatiquement. L'éditeur regroupe le nom, les étapes et les intervalles ; **Modifier** permet de le rouvrir. Enregistrez la séance pour la conserver dans la bibliothèque. **Retour à l’accueil** garde les modifications en cours, mais ne les enregistre pas dans la bibliothèque. Pour renommer une séance sélectionnée, choisissez **Renommer**, modifiez son nom et enregistrez. Deux séances ne peuvent pas porter le même nom. **Supprimer la séance** supprime la séance sélectionnée après confirmation.
+Sur l'accueil, choisissez une séance pour voir son profil et la démarrer, ou utilisez **Nouvelle séance** : un échauffement de 5 minutes à 10 km/h, sans pente, est ajouté automatiquement. L'éditeur regroupe le nom, les étapes et les intervalles ; **Modifier** permet de le rouvrir. Enregistrez la séance pour la conserver dans la bibliothèque. **Retour à l’accueil** garde les modifications en cours, mais ne les enregistre pas dans la bibliothèque. Pour renommer une séance sélectionnée, choisissez **Renommer**, modifiez son nom et enregistrez. Deux séances ne peuvent pas porter le même nom. **Supprimer** supprime la séance sélectionnée après confirmation.
 
 Chaque étape possède un type : **Échauffement**, **Effort**, **Récupération** ou **Retour au calme**. Les noms connus des anciennes séances et des fichiers XML sont reconnus automatiquement. Les autres étapes sont indiquées « À classer » : choisissez leur type avant de démarrer et enregistrez la séance pour conserver ce classement.
 
