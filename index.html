@@ -143,8 +143,8 @@ svg{width:100%;height:110px;display:block}
 .dashboard-grid .picker-heading{margin-bottom:10px}
 .dashboard-grid .picker-search{flex-basis:100%}
 .dashboard-grid .picker-footer{display:block}
-.dashboard-grid .picker-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
-.dashboard-grid .picker-actions button,.dashboard-grid .picker-actions .picker-import{min-width:0;min-height:40px;padding:6px 4px;font-size:13px;white-space:nowrap}
+.dashboard-grid .picker-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+#dashboard .picker-actions button,#dashboard .picker-actions .picker-import{min-width:0;min-height:40px;padding:6px 4px;font-size:13px;white-space:nowrap}
 .dashboard-grid #importStatus{display:block}
 .dashboard-grid #newTraining{background:var(--ink);border-color:var(--ink);color:var(--card)}
 .connection-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
@@ -163,7 +163,7 @@ svg{width:100%;height:110px;display:block}
 .dashboard-preview .preview-card{padding:10px 0}
 .dashboard-preview .preview-card svg{max-height:300px}
 .dashboard-preview .program-summary .metric{background:var(--bg);border-radius:10px}
-.preview-actions{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.preview-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .preview-actions button{min-width:0;min-height:68px;padding:8px}
 .preview-actions #start{width:auto;margin:0;font-size:15px}
 .preview-actions #startManual{background:var(--bg);font-size:15px}
@@ -191,14 +191,16 @@ body:not(.running):not(.ending) main{max-width:1240px}
  .dashboard-grid{grid-template-columns:1fr}
  .home-fullscreen{margin-left:0}
 }
+@media(max-width:600px){.dashboard-grid .picker-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:450px){
  .connection-device{width:100%}
- .dashboard-grid .picker-actions button,.dashboard-grid .picker-actions .picker-import{font-size:11px}
- .preview-actions{grid-template-columns:1fr 1fr}
- .preview-actions #editProgram{grid-column:1/-1}
+ #dashboard .picker-actions button,#dashboard .picker-actions .picker-import{font-size:11px}
  .history-entry{align-items:flex-start;flex-direction:column}
 }
 @media(max-width:360px){.dashboard-grid .picker-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:851px) and (max-width:1100px) and (orientation:landscape){
+ #dashboard .picker-actions button,#dashboard .picker-actions .picker-import{font-size:11px}
+}
 @media(min-width:851px) and (min-height:500px) and (orientation:landscape){
  #dashboard .dashboard-grid{height:calc(100dvh - 245px);min-height:350px}
  #dashboard .dashboard-grid>section{margin:0;min-height:0;overflow:auto}
@@ -365,6 +367,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
     <select id="trainingSelect" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="">Séance en cours</option></select>
     <div id="trainingList" class="training-grid" role="group" aria-label="Séances disponibles"></div>
     <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><div class="picker-actions">
+     <button id="editProgram" disabled>Modifier</button>
      <button id="renameTraining" disabled>Renommer</button>
      <label class="picker-import">Importer<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" aria-label="Importer une séance XML"></label>
      <button class="picker-export" id="exportXml" aria-label="Exporter la séance XML">Exporter</button>
@@ -390,7 +393,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
       </div>
      </div>
     </div>
-    <div class="preview-actions"><button class="go" id="start" disabled><strong>▶ &nbsp;Démarrer en auto</strong><small>Vitesse et pente pilotées</small></button><button id="startManual" disabled><strong>▶ &nbsp;Démarrer en manuel</strong><small>Réglages sur le tapis</small></button><button id="editProgram" disabled>Modifier</button></div>
+    <div class="preview-actions"><button class="go" id="start" disabled><strong>▶ &nbsp;Démarrer en auto</strong><small>Vitesse et pente pilotées</small></button><button id="startManual" disabled><strong>▶ &nbsp;Démarrer en manuel</strong><small>Réglages sur le tapis</small></button></div>
     <p id="startStatus" class="home-status" role="status"></p>
     <p id="homeFullStatus" class="home-status" role="status"></p>
     <p id="classificationStatus" class="classification-status" role="status"></p>
