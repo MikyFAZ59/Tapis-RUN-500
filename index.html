@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v2.01</title>
+<title>Fractionné tapis v2.1</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -65,7 +65,9 @@ svg{width:100%;height:110px;display:block}
 .app-fullscreen .run-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
 .run-actions button{width:100%;height:64px;min-width:0;padding:8px;font-size:clamp(14px,1.5vw,19px)}
 .run-actions #stop{font-size:clamp(13px,1.25vw,17px)}
-#fullStatus:not(:empty){grid-column:1/-1;text-align:center}
+#fullStatus:not(:empty),#runControlStatus:not(:empty){grid-column:1/-1;text-align:center}
+#runControlStatus:not(:empty){color:#fff;background:#a12b35;border-radius:8px;padding:6px}
+#endControlStatus:not(:empty){color:#fff;background:#a12b35;border-radius:8px;padding:10px}
 .end-card{max-width:1100px;margin:0 auto 12px;padding:clamp(16px,3vw,32px);background:#14262e;color:#eef5f7}
 .end-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid #49616b;padding-bottom:12px}
 .end-heading h2{font-size:clamp(24px,3vw,36px);margin:0}
@@ -151,8 +153,7 @@ svg{width:100%;height:110px;display:block}
 .connection-device .connection-dot{width:30px;min-width:30px;padding:0;border:0;background:transparent;display:grid;place-items:center}
 .connection-dot::after{content:"";width:14px;height:14px;border-radius:50%;background:#df3448;box-shadow:0 0 0 2px rgba(223,52,72,.17)}
 .connection-dot.connected::after{background:#218b50;box-shadow:0 0 0 2px rgba(33,139,80,.17)}
-.connection-auto{display:flex;align-items:center;gap:6px;margin-left:auto}
-.connection-auto input{width:auto;min-height:0}
+.home-fullscreen{margin-left:auto;min-height:42px;padding:8px 14px;font-size:14px}
 .preview-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .preview-heading h2{font-size:20px;overflow-wrap:anywhere}
 .preview-heading p{margin:0;color:var(--mut);font-size:13px}
@@ -160,9 +161,15 @@ svg{width:100%;height:110px;display:block}
 .dashboard-preview .preview-card{padding:10px 0}
 .dashboard-preview .preview-card svg{max-height:300px}
 .dashboard-preview .program-summary .metric{background:var(--bg);border-radius:10px}
-.preview-actions{display:flex;gap:8px}
-.preview-actions #start{flex:1;margin:0;font-size:18px}
-.preview-actions #editProgram{min-width:130px}
+.preview-actions{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.preview-actions button{min-width:0;min-height:68px;padding:8px}
+.preview-actions #start{width:auto;margin:0;font-size:15px}
+.preview-actions #startManual{background:var(--bg);font-size:15px}
+.preview-actions strong,.preview-actions small{display:block}
+.preview-actions small{margin-top:3px;font-size:11px;font-weight:500;line-height:1.25}
+.version{text-align:right;font-size:10px;color:var(--mut);margin:2px 3px 0}
+.home-status:empty{display:none}
+.home-status{margin:8px 0;color:var(--mut);font-size:14px}
 .dashboard-settings{margin-top:12px}
 .dashboard-settings summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600}
 .dashboard-settings summary span{font-weight:400}
@@ -180,13 +187,44 @@ svg{width:100%;height:110px;display:block}
 body:not(.running):not(.ending) main{max-width:1240px}
 @media(max-width:850px){
  .dashboard-grid{grid-template-columns:1fr}
- .connection-auto{margin-left:0}
+ .home-fullscreen{margin-left:0}
 }
 @media(max-width:450px){
  .connection-device{width:100%}
- .preview-actions{flex-wrap:wrap}
- .preview-actions #start{flex-basis:100%}
+ .preview-actions{grid-template-columns:1fr 1fr}
+ .preview-actions #editProgram{grid-column:1/-1}
  .history-entry{align-items:flex-start;flex-direction:column}
+}
+@media(min-width:851px) and (min-height:500px) and (orientation:landscape){
+ #dashboard .dashboard-grid{height:calc(100dvh - 245px);min-height:350px}
+ #dashboard .dashboard-grid>section{margin:0;min-height:0;overflow:auto}
+ #dashboard .picker-section{display:flex;flex-direction:column}
+ #dashboard .training-grid{overflow:auto;align-content:start;min-height:70px;flex:1}
+ #dashboard .dashboard-preview .preview-card svg{height:clamp(100px,19vh,160px);aspect-ratio:auto}
+ #dashboard .program-summary{margin-bottom:10px}
+ #dashboard .history-entry{margin-top:12px}
+}
+@media(min-width:851px) and (min-height:500px) and (max-height:700px) and (orientation:landscape){
+ #dashboard .connection-bar{padding:8px}
+ #dashboard .connection-device{padding:4px}
+ #dashboard .dashboard-grid{height:calc(100dvh - 210px)}
+ #dashboard .dashboard-grid>section{padding:10px}
+ #dashboard .dashboard-preview .preview-card svg{height:100px}
+ #dashboard .program-summary .metric{padding:4px}
+ #dashboard .program-summary .metric strong{font-size:24px}
+ #dashboard .preview-options{margin-top:4px}
+ #dashboard .preview-actions button{min-height:56px}
+ #dashboard .dashboard-settings{margin-top:6px}
+ #dashboard .history-entry{padding:8px;margin-bottom:4px}
+}
+@media(min-width:600px) and (max-width:850px) and (min-height:900px) and (orientation:portrait){
+ #dashboard .dashboard-grid{height:calc(100dvh - 245px);grid-template-rows:minmax(0,.8fr) minmax(0,1.2fr)}
+ #dashboard .dashboard-grid>section{margin:0;min-height:0;overflow:auto}
+ #dashboard .picker-section{display:flex;flex-direction:column}
+ #dashboard .training-grid{overflow:auto;align-content:start;min-height:70px;flex:1}
+ #dashboard .dashboard-preview .preview-card svg{height:180px;aspect-ratio:auto}
+ #dashboard .program-summary{margin-bottom:10px}
+ #dashboard .history-entry{margin-top:12px}
 }
 .editor-status{margin:8px 0 0;color:var(--mut);font-size:14px}
 .classification-status{color:var(--mut);margin:0 0 10px;font-size:14px}
@@ -305,7 +343,6 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
 </head>
 <body>
 <main>
-<h1>Fractionné Run500 <small>v2.01</small></h1>
 <button id="installApp" hidden>Installer l’application</button>
 <div id="edit">
  <div id="dashboard">
@@ -313,7 +350,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
    <h2>Connexions</h2>
    <div class="connection-device"><button id="bt">Connecter le tapis</button><button id="btIndicator" class="connection-dot" aria-label="État du tapis : Tapis non connecté" title="Tapis non connecté"></button><p id="bts" class="visually-hidden" role="status">Tapis non connecté</p></div>
    <div class="connection-device"><button id="hrConnect">Connecter le capteur cardio</button><button id="hrIndicator" class="connection-dot" aria-label="État du capteur cardio : Capteur cardio non connecté" title="Capteur cardio non connecté"></button><p id="hrStatus" class="visually-hidden" role="status">Capteur cardio non connecté</p></div>
-   <label class="connection-auto"><input id="ctl" type="checkbox" checked> Régler le tapis automatiquement</label>
+   <button id="homeFullscreen" class="home-fullscreen">⛶ &nbsp;Plein écran</button>
   </section>
   <div class="dashboard-grid">
    <section class="picker-section">
@@ -349,7 +386,9 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
       </div>
      </div>
     </div>
-    <div class="preview-actions"><button class="go" id="start" disabled>Démarrer la séance</button><button id="editProgram" disabled>Modifier</button></div>
+    <div class="preview-actions"><button class="go" id="start" disabled><strong>▶ &nbsp;Démarrer en auto</strong><small>Vitesse et pente pilotées</small></button><button id="startManual" disabled><strong>▶ &nbsp;Démarrer en manuel</strong><small>Réglages sur le tapis</small></button><button id="editProgram" disabled>Modifier</button></div>
+    <p id="startStatus" class="home-status" role="status"></p>
+    <p id="homeFullStatus" class="home-status" role="status"></p>
     <p id="classificationStatus" class="classification-status" role="status"></p>
     <details class="dashboard-settings"><summary>Paramètres de séance <span id="settingsSummary"></span></summary>
      <div class="run-options">
@@ -364,6 +403,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
+  <p class="version">Version 2.1</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -419,11 +459,13 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
  <div class="run-actions" id="runActions">
   <button id="pause">Pause</button><button id="skip">Étape suivante</button><button id="fullscreen">Plein écran</button><button id="stop">Terminer la séance</button>
   <span id="fullStatus" class="stats" role="status"></span>
+  <span id="runControlStatus" role="alert"></span>
  </div>
 </div>
 <div id="end" hidden>
  <section class="end-card" id="endCard">
   <div class="end-heading"><h2>Séance terminée</h2><p id="resultName"></p></div>
+  <p id="endControlStatus" role="alert"></p>
   <h3>Performances des efforts</h3>
   <div class="metrics result-metrics">
    <div class="metric"><span>Temps d’effort</span><strong id="resultTime"></strong></div>
@@ -537,7 +579,8 @@ function sum(saveDraft=true){
  $('programTime').textContent=mmss(T);
  $('programDistance').textContent=(D/1000).toFixed(2)+' km';
  $('programElevation').textContent=`D+ ${Math.round(U)} m`;
- $('start').disabled=!editing||T===0;
+ $('start').disabled=$('startManual').disabled=!editing||T===0;
+ $('startStatus').textContent='';
  const unclassified=prog.filter(p=>!stepType(p)).length;
  $('classificationStatus').textContent=unclassified?`Choisissez le type de ${unclassified} étape${unclassified>1?'s':''} avant de démarrer.`:'';
  updateSelected();drawPreviewPlot()}
@@ -700,14 +743,16 @@ const status=t=>connectionStatus('bts','btIndicator','État du tapis',t,treadmil
 const heartStatus=t=>connectionStatus('hrStatus','hrIndicator','État du capteur cardio',t,hrDevice?.gatt.connected);
 $('btIndicator').onclick=()=>alert($('bts').textContent);
 $('hrIndicator').onclick=()=>alert($('hrStatus').textContent);
-const cmd=bytes=>{const target=cp;if(!target)return;Q=Q.then(()=>{if(cp===target)return target.writeValueWithResponse(new Uint8Array(bytes))}).catch(()=>status('Le tapis a refusé une commande : réglez-le à la main.'))};
-function send(){if(!cp||!S||!$('ctl').checked)return;const p=S.q[S.k],v=Math.round(p.s*100),i=Math.round(p.i*10);if(v>0)cmd([2,v&255,v>>8]);cmd([3,i&255,(i>>8)&255])}
+function controlWarning(){const message='Pilotage automatique interrompu : réglez et arrêtez le tapis manuellement.';$('runControlStatus').textContent=message;$('endControlStatus').textContent=message}
+const cmd=bytes=>{const target=cp,autoControl=S?.autoControl;if(!target)return;Q=Q.then(()=>{if(cp!==target)throw Error('Tapis déconnecté');return target.writeValueWithResponse(new Uint8Array(bytes))}).catch(()=>{status('Commande au tapis impossible : réglez-le à la main.');if(autoControl)controlWarning()})};
+function send(){if(!cp||!S||!S.autoControl)return;const p=S.q[S.k],v=Math.round(p.s*100),i=Math.round(p.i*10);if(v>0)cmd([2,v&255,v>>8]);cmd([3,i&255,(i>>8)&255])}
 function stopTreadmill(){
+ if(!S.autoControl){status('Séance terminée : arrêtez le tapis manuellement (mode manuel).');$('endControlStatus').textContent='Mode manuel : arrêtez le tapis vous-même.';return}
  if(!cp){
   if($('bts').textContent.includes('lecture seule'))status('Tapis connecté en lecture seule : arrêtez-le manuellement.');
+  controlWarning();
   return
  }
- if(!$('ctl').checked){status('Séance terminée : arrêtez le tapis manuellement (réglage automatique désactivé).');return}
  cmd([8,1]);status('Commande d’arrêt envoyée au tapis.')
 }
 function data(e){const d=e.target.value,f=d.getUint16(0,true);let o=2;const m={...M,t:Date.now()};
@@ -715,7 +760,7 @@ function data(e){const d=e.target.value,f=d.getUint16(0,true);let o=2;const m={.
 const fresh=()=>M&&Date.now()-M.t<3000?M:null;
 function treadmillDisconnected(){
  if(treadmillData)treadmillData.removeEventListener('characteristicvaluechanged',data);
- cp=null;M=null;treadmillData=null;status('Tapis déconnecté')
+ cp=null;M=null;treadmillData=null;status('Tapis déconnecté');if(S?.autoControl)controlWarning()
 }
 function scheduleTreadmillRetry(action){
  clearTimeout(treadmillRetry);
@@ -892,7 +937,7 @@ function updateRunCursor(total,left=75,width=850){
  const elapsed=S.q.slice(0,S.k).reduce((t,p)=>t+p.t,0)+S.el,x=left+Math.min(elapsed,total)/total*width;
  $('runCursor').setAttribute('x1',x);$('runCursor').setAttribute('x2',x);
 }
-$('start').onclick=()=>{
+function startSession(autoControl){
  if(pendingHistoryResult){result=pendingHistoryResult;resultFromHistory=false;showEnd();$('historySaveStatus').textContent='Enregistrez d’abord la séance précédente dans l’historique.';return}
  const unclassified=prog.findIndex(p=>!stepType(p));
  if(unclassified!==-1){
@@ -902,9 +947,18 @@ $('start').onclick=()=>{
   $('rows').children[unclassified].querySelector('select').focus();return
  }
  const q=prog.map(p=>({...p,t:sec(p.d)})).filter(p=>p.t);if(!q.length)return;
+ if(autoControl&&(!cp||!treadmillDevice?.gatt.connected)){
+  $('startStatus').textContent='Mode auto indisponible : connectez un tapis acceptant les commandes, ou choisissez le mode manuel.';return
+ }
+ $('startStatus').textContent='';
+ $('runControlStatus').textContent='';
+ $('endControlStatus').textContent='';
  try{ac=new AudioContext()}catch{}
- S={q,k:0,el:0,T:0,D:0,U:0,last:Date.now(),t0:Date.now(),clock:Date.now(),paused:false,pts:[],laps:[],announcedNext:false,name:$('name').value.trim()||'Séance'};
- lap();point();buildRunPlot();view('run');wake();if($('voiceEnabled').checked)speakSegment(q[0],'Début');timer=setInterval(tick,250);draw()};
+ S={q,k:0,el:0,T:0,D:0,U:0,last:Date.now(),t0:Date.now(),clock:Date.now(),paused:false,pts:[],laps:[],announcedNext:false,autoControl,name:$('name').value.trim()||'Séance'};
+ lap();point();buildRunPlot();view('run');wake();if($('voiceEnabled').checked)speakSegment(q[0],'Début');timer=setInterval(tick,250);draw()
+}
+$('start').onclick=()=>startSession(true);
+$('startManual').onclick=()=>startSession(false);
 function lap(){send();S.laps.push({start:S.clock,from:S.pts.length,T:0,D:0,type:stepType(S.q[S.k])})}
 function point(){
  const measured=fresh(),speed=S.paused?0:(measured?.v??S.q[Math.min(S.k,S.q.length-1)].s)/3.6;
@@ -939,18 +993,26 @@ function draw(){const p=S.q[S.k],n=S.q[S.k+1];
  $('pause').textContent=S.paused?'Reprendre':'Pause'}
 $('pause').onclick=()=>{tick();if(!S)return;S.paused=!S.paused;voicePause(S.paused);point();draw()};
 $('skip').onclick=()=>{tick();if(S){advance();if(S)draw()}};
-if(matchMedia('(display-mode: fullscreen)').matches){
+const nativeFullscreen=matchMedia('(display-mode: fullscreen)').matches;
+if(nativeFullscreen){
  $('fullscreen').hidden=true;
+ $('homeFullscreen').textContent='Plein écran actif';
+ $('homeFullscreen').disabled=true;
  document.body.classList.add('app-fullscreen');
 }
-$('fullscreen').onclick=async()=>{
+async function toggleFullscreen(){
  try{
   if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
   else await document.exitFullscreen();
-  $('fullStatus').textContent=''
- }catch(e){$('fullStatus').textContent='Plein écran indisponible sur ce navigateur.'}
-};
-document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'Quitter le plein écran':'Plein écran'});
+  $('fullStatus').textContent='';$('homeFullStatus').textContent=''
+ }catch(e){const message='Plein écran indisponible sur ce navigateur.';$('fullStatus').textContent=message;$('homeFullStatus').textContent=message}
+}
+$('fullscreen').onclick=toggleFullscreen;
+$('homeFullscreen').onclick=toggleFullscreen;
+document.addEventListener('fullscreenchange',()=>{
+ const label=document.fullscreenElement?'Quitter le plein écran':'Plein écran';
+ $('fullscreen').textContent=label;$('homeFullscreen').textContent=label
+});
 $('stop').onclick=()=>{if($('stop').textContent!='Confirmer la fin'){$('stop').textContent='Confirmer la fin';setTimeout(()=>$('stop').textContent='Terminer la séance',3000);return}tick();if(S){point();finish()}};
 let result=load('result',null),resultFromHistory=false,pendingHistoryResult=null;
 function finish(){clearInterval(timer);voicePause(true);if('speechSynthesis'in window)speechSynthesis.cancel();try{lock?.release()}catch{}
@@ -1143,6 +1205,7 @@ function drawPreviewPlot(){
 document.querySelector('#showHr').onchange=()=>{if(result)drawResultPlot(result)};
 function showEnd(){
  view('end');$('msg').textContent='';
+ if(resultFromHistory)$('endControlStatus').textContent='';
  if(resultFromHistory){$('history').hidden=false;document.body.classList.add('history-detail')}
  const stats=effortStats(result),hasEfforts=!!stats?.efforts.length;
  const averagePace=hasEfforts&&stats.distance>0?stats.duration/(stats.distance/1000):0;
