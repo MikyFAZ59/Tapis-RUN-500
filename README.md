@@ -45,4 +45,4 @@ Seule la dernière séance de l'ancienne version peut être récupérée : les t
 
 ## Versions
 
-La version actuelle est la 2.1. La [version 1.16](./index.v1.16.html) reste accessible dans le navigateur ; l’application installée ouvre la version actuelle.
+La version actuelle est la 2.2. La [version 1.16](./index.v1.16.html) reste accessible dans le navigateur ; l’application installée ouvre la version actuelle.
