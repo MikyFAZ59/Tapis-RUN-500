@@ -294,6 +294,40 @@ test('free-session chart uses a taller plot and includes heart rates below 60 an
  assert.match(elements.get('runPlot').innerHTML, />1:03:00<\/text>/);
 });
 
+test('session summary starts the heart-rate scale at the lowest valid unpaused reading', () => {
+ const elements = new Map();
+ const context = vm.createContext({
+  $:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)},
+  window:{matchMedia:()=>({matches:false})}
+ });
+ vm.runInContext(timeFormatting + plotResult, context);
+ const chart = (points, showHeartRate = true) => {
+  context.testResult = {T:40,pts:points.map((point,i)=>({elapsed:i*10,v:2,e:0,...point}))};
+  context.showHeartRate = showHeartRate;
+  vm.runInContext("drawResultPlot(testResult,'resultPlot',showHeartRate)", context);
+  return elements.get('resultPlot').innerHTML;
+ };
+ let svg=chart([{hr:145},{hr:91},{hr:75,paused:true},{hr:0},{hr:NaN}]);
+ let labels=[...svg.matchAll(/fill="var\(--plot-heart\)">(\d+)<\/text>/g)].map(match=>Number(match[1]));
+ assert.equal(labels[0],91);
+ assert.ok(labels.at(-1)>=145);
+ assert.match(svg,/viewBox="0 0 1070 480"/);
+ assert.equal(elements.get('heartPlotStatus').textContent,'');
+
+ svg=chart([{hr:140}]);
+ labels=[...svg.matchAll(/fill="var\(--plot-heart\)">(\d+)<\/text>/g)].map(match=>Number(match[1]));
+ assert.equal(labels[0],140);
+ assert.ok(labels.at(-1)>140);
+ assert.doesNotMatch(svg,/NaN|Infinity/);
+
+ svg=chart([{hr:null},{hr:0}]);
+ assert.match(elements.get('heartPlotStatus').textContent,/Aucune donnée/);
+ assert.doesNotMatch(svg,/NaN|Infinity/);
+ svg=chart([{hr:140}],false);
+ assert.doesNotMatch(svg,/FC \(bpm\)/);
+ assert.equal(elements.get('heartPlotStatus').textContent,'');
+});
+
 test('programmed sessions without a treadmill use simulation in either mode', () => {
  for (const auto of [true, false]) {
   const elements = new Map();
