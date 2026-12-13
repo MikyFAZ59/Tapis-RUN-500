@@ -1,18 +1,24 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v2.7</title>
+<title>Fractionné tapis v2.8</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
+<script>
+try{
+ const theme=localStorage.getItem('theme');
+ if(['light','dark','auto'].includes(theme))document.documentElement.dataset.theme=theme
+}catch{document.documentElement.dataset.themeStorageError='true'}
+</script>
 <style>
-:root{color-scheme:light;--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a73;--acc:#d6f23c;--line:#c5d1d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101c22;--card:#1a2b33;--ink:#eef5f7;--mut:#9bb0b9;--line:#31474f}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#101c22;--card:#1a2b33;--ink:#eef5f7;--mut:#9bb0b9;--line:#31474f}
+:root{color-scheme:light;--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a73;--acc:#d6f23c;--line:#c5d1d6;--session-bg:#e9eef0;--session-card:#fff;--session-ink:#14262e;--session-mut:#566a73;--session-line:#c5d1d6;--session-speed:#00698e;--session-grade:#36742e;--session-play:#b32240;--session-hr:#bd2543;--session-timer:#536e00;--session-panel:#e2edf0;--session-chart:#f1f6f7;--session-button:#e2edf0;--session-dialog-button:#c5e1ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root[data-theme=auto]{color-scheme:dark;--bg:#101c22;--card:#1a2b33;--ink:#eef5f7;--mut:#9bb0b9;--line:#31474f;--session-bg:#081424;--session-card:#101e32;--session-ink:#e7eefb;--session-mut:#b5c8e7;--session-line:#344965;--session-speed:#1db8e8;--session-grade:#93b94a;--session-play:#fff;--session-hr:#ff3b3b;--session-timer:#b4e540;--session-panel:#20324d;--session-chart:#0b192c;--session-button:#192d4b;--session-dialog-button:#12344b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101c22;--card:#1a2b33;--ink:#eef5f7;--mut:#9bb0b9;--line:#31474f;--session-bg:#081424;--session-card:#101e32;--session-ink:#e7eefb;--session-mut:#b5c8e7;--session-line:#344965;--session-speed:#1db8e8;--session-grade:#93b94a;--session-play:#fff;--session-hr:#ff3b3b;--session-timer:#b4e540;--session-panel:#20324d;--session-chart:#0b192c;--session-button:#192d4b;--session-dialog-button:#12344b}
 :root{--hr:#e3263f;--speed:#137ea5;--grade:#91ad12;--play:#e34f4f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,sans-serif}
 main{max-width:900px;margin:auto;padding:16px}h1{font-size:26px;margin:4px 0 12px}h2{font-size:19px;margin:0 0 8px}
@@ -80,7 +86,7 @@ svg{width:100%;height:110px;display:block}
 .result-metrics .metric strong{font-size:clamp(24px,3vw,38px);white-space:normal}
 .result-chart h3{margin:12px 0 4px;font-size:18px}
 .preview-card{background:var(--card);color:var(--ink);border-radius:12px;padding:14px;--plot-speed:#00698e;--plot-elevation:#596f00;--plot-grade:#36742e;--plot-heart:#bd2543;--plot-grid:var(--line);--plot-axis:var(--mut);--plot-text:var(--ink)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .preview-card{--plot-speed:#1db8e8;--plot-elevation:#b4e540;--plot-grade:#93b94a;--plot-heart:#f33f60}}
+@media(prefers-color-scheme:dark){:root[data-theme=auto] .preview-card{--plot-speed:#1db8e8;--plot-elevation:#b4e540;--plot-grade:#93b94a;--plot-heart:#f33f60}}
 :root[data-theme=dark] .preview-card{--plot-speed:#1db8e8;--plot-elevation:#b4e540;--plot-grade:#93b94a;--plot-heart:#f33f60}
 .preview-empty{margin:0;padding:24px;text-align:center;color:var(--mut)}
 .preview-card svg{height:auto;max-height:none;aspect-ratio:1000/390}
@@ -93,7 +99,7 @@ svg{width:100%;height:110px;display:block}
 .preview-options label{display:flex;align-items:center;gap:7px;color:inherit}
 .preview-options input{width:auto;min-height:0}
 .result-chart svg{height:auto;max-height:none;aspect-ratio:1000/390}
-.result-chart{--plot-speed:#1db8e8;--plot-elevation:#b4e540;--plot-grade:#93b94a;--plot-heart:#f33f60;--plot-grid:#344965;--plot-axis:#b8cbd2;--plot-text:#d4e0e4}
+.result-chart{--plot-speed:var(--session-speed);--plot-elevation:var(--session-timer);--plot-grade:var(--session-grade);--plot-heart:var(--session-hr);--plot-grid:var(--line);--plot-axis:var(--mut);--plot-text:var(--ink)}
 .result-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:20px;color:#d4e0e4;font-size:14px}
 .result-legend span{display:flex;align-items:center;gap:7px}
 .result-legend i{width:20px;height:4px;background:#55b5dc;display:inline-block}
@@ -263,10 +269,10 @@ body:not(.running):not(.ending) main{max-width:1240px}
 .history-status{color:var(--mut);font-size:14px}
 .effort-table-wrap{overflow-x:auto}
 .effort-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.effort-table th,.effort-table td{padding:9px 8px;text-align:right;border-bottom:1px solid #49616b;white-space:nowrap}
+.effort-table th,.effort-table td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 .effort-table th:first-child,.effort-table td:first-child{text-align:left}
-.effort-table th{color:#b8cbd2;font-size:13px}
-.effort-note{font-size:14px;color:#b8cbd2}
+.effort-table th{color:var(--mut);font-size:13px}
+.effort-note{font-size:14px;color:var(--mut)}
 .picker-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 .picker-actions{display:flex;flex-wrap:wrap;gap:8px}
 #importStatus{font-size:14px;color:var(--mut)}
@@ -297,17 +303,16 @@ button:disabled{opacity:.45;cursor:default}
  .picker-footer{align-items:flex-start;flex-direction:column}
 }
 #run[hidden]{display:none}
-body.running,body.ending{--bg:#081424;--card:#101e32;--ink:#e7eefb;--mut:#b5c8e7;--line:#344965;--speed:#1db8e8;--grade:#93b94a;--play:#f33f60;--hr:#ff3b3b}
-body.running{--play:#fff}
+body.running,body.ending{--bg:var(--session-bg);--card:var(--session-card);--ink:var(--session-ink);--mut:var(--session-mut);--line:var(--session-line);--speed:var(--session-speed);--grade:var(--session-grade);--play:var(--session-play);--hr:var(--session-hr)}
 body.running main{max-width:1240px}
 body.running section{background:var(--card)}
-body.running .run-plot-card{--plot-speed:#1db8e8;--plot-elevation:#b4e540;--plot-heart:#f33f60;--plot-grid:#344965;--plot-axis:#b8cbd2;--plot-text:#d4e0e4}
+body.running .run-plot-card{--plot-speed:var(--speed);--plot-elevation:var(--session-timer);--plot-grade:var(--grade);--plot-heart:var(--hr);--plot-grid:var(--line);--plot-axis:var(--mut);--plot-text:var(--ink)}
 .run-timer h2{color:var(--ink);font-size:clamp(20px,2.4vw,32px)}
-.run-timer .big{color:#b4e540;font-size:clamp(58px,9vw,100px)}
+.run-timer .big{color:var(--session-timer);font-size:clamp(58px,9vw,100px)}
 .run-plot-card h2{font-size:clamp(20px,2.3vw,30px)}
 .run-values{gap:4px;text-align:center}
 .run-values.current-values{display:flex}
-.run-values.next-step{display:flex;padding:14px;background:#20324d;color:var(--ink)}
+.run-values.next-step{display:flex;padding:14px;background:var(--session-panel);color:var(--ink)}
 .next-step-name{font-size:clamp(16px,1.8vw,23px);color:var(--ink)}
 .run-value-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;text-align:center}
 .run-value{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
@@ -330,7 +335,7 @@ body.running.free-running #run #metrics{display:contents}
 body.running.free-running #metrics .metric,body.running.free-running .free-speed-value,body.running.free-running .free-pace-value,body.running.free-running .free-incline{background:var(--card);border:0;border-radius:12px;padding:12px 8px;min-height:90px;text-align:center}
 body.running.free-running #metrics .metric strong,body.running.free-running .current-values strong,body.running.free-running #pace{font-size:var(--free-value-size)}
 body.running.free-running #metrics .metric span{font-weight:600}
-body.running.free-running #metrics .metric:first-child strong{color:#b4e540}
+body.running.free-running #metrics .metric:first-child strong{color:var(--session-timer)}
 body.running.free-running .free-elapsed{grid-area:elapsed}
 body.running.free-running .free-distance{grid-area:distance}
 body.running.free-running .free-elevation{grid-area:elevation}
@@ -344,40 +349,40 @@ body.running.free-running .free-pace-label{display:block}
 body.running.free-running #pace{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
 .free-speed-open{display:none}
 body.running.free-running .free-speed-open{display:block;position:absolute;inset:0;width:100%;height:100%;padding:0;border:2px solid transparent;border-radius:12px;background:transparent}
-body.running.free-running .free-speed-open::after{content:"✎";position:absolute;top:3px;right:9px;color:#75d8f6;font-size:19px}
+body.running.free-running .free-speed-open::after{content:"✎";position:absolute;top:3px;right:9px;color:var(--speed);font-size:19px}
 body.running.free-running .free-speed-open:focus-visible{outline:3px solid #b9edff;outline-offset:-3px}
 body.running.free-running .run-plot-card{grid-area:plot;display:flex;flex-direction:column}
 body.running.free-running .run-plot-card svg{max-height:none;aspect-ratio:auto}
-.free-speed-controls{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:clamp(12px,2vw,24px);border:0;background:#081424;color:#e7eefb}
+.free-speed-controls{width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:clamp(12px,2vw,24px);border:0;background:var(--bg);color:var(--ink)}
 .free-speed-controls[open]{display:flex;flex-direction:column;gap:12px}
 .free-speed-controls h2{margin:0;text-align:center;font-size:clamp(22px,3vw,36px)}
 .free-speed-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;flex:1;min-height:0}
-.free-speed-buttons button{min-width:0;min-height:0;padding:4px;background:#12344b;border:2px solid #2289ae;border-radius:18px;font-size:clamp(44px,min(14vh,10vw),120px);font-weight:700;color:#b9edff}
+.free-speed-buttons button{min-width:0;min-height:0;padding:4px;background:var(--session-dialog-button);border:2px solid var(--session-speed);border-radius:18px;font-size:clamp(44px,min(14vh,10vw),120px);font-weight:700;color:var(--ink)}
 .free-speed-buttons button:focus-visible{outline:3px solid #b9edff;outline-offset:2px}
-.free-speed-buttons button:active:not(:disabled){background:#1b5873}
+.free-speed-buttons button:active:not(:disabled){background:color-mix(in srgb,var(--session-speed) 25%,var(--session-dialog-button))}
 #freeSpeedStatus:not(:empty),#runSpeedStatus:not(:empty){margin:0;color:var(--ink);font-size:15px;text-align:center}
 #freeSpeedStatus:empty,#runSpeedStatus:empty{display:none}
 #cancelFreeSpeed{width:100%;min-height:clamp(72px,12vh,100px);background:#f33f60;border-color:#f33f60;color:#fff;font-size:clamp(21px,3vw,30px)}
 @media(orientation:portrait){.free-speed-buttons{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
-body.running .run-actions button,body.ending .end-actions button{background:#192d4b;border-color:#192d4b;color:var(--ink)}
+body.running .run-actions button,body.ending .end-actions button{background:var(--session-button);border-color:var(--session-button);color:var(--ink)}
 body.running .run-actions #pause,body.ending .end-actions .go{background:#a9d943;border-color:#a9d943;color:#101e32}
 body.running .run-actions #stop{background:#f33f60;border-color:#f33f60;color:#fff}
 body.ending .end-card{background:var(--card);color:var(--ink)}
 body.ending .end-heading{border-color:var(--line)}
 body.ending .end-heading p{color:var(--mut)}
-body.ending .result-metrics .metric{background:#20324d}
-body.ending .result-chart{background:#0b192c;border-radius:12px;padding:14px}
+body.ending .result-metrics .metric{background:var(--session-panel)}
+body.ending .result-chart{background:var(--session-chart);border-radius:12px;padding:14px}
 body.ending .hr-toggle{color:var(--mut)}
 body.ending .end-actions{background:var(--card)}
-body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a73;--line:#c5d1d6;--speed:#137ea5;color:var(--ink)}
+body.history-detail #history{color:var(--ink)}
 @media(min-width:900px){
  body.history-detail main{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.15fr);align-items:start;gap:12px;max-width:1450px}
  body.history-detail main>h1,body.history-detail main>#installApp{grid-column:1/-1}
 }
 @media(max-width:899px){body.history-detail #history{display:none}}
-.result-legend i{background:#1db8e8}
-.result-legend .elevation-key{background:#b4e540}
-.result-legend .heart-key{background:#f33f60}
+.result-legend i{background:var(--session-speed)}
+.result-legend .elevation-key{background:var(--session-timer)}
+.result-legend .heart-key{background:var(--session-hr)}
 @media(min-width:700px) and (min-height:500px) and (orientation:landscape){
  body.running.free-running{--free-value-size:clamp(26px,min(7.5vh,calc((17vw - 27px) / 3.5)),64px)}
  body.running{overflow:hidden}
@@ -467,11 +472,13 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
      </div>
      <div class="gps-settings"><label><span><input id="gps" type="checkbox" checked style="min-height:0;width:auto"> Ajouter une piste virtuelle de 400 m (aide Strava à garder le dénivelé)</span></label>
       <label>Position de la piste · Stade Jouhanisson, Le Quesnoy (latitude, longitude)<input id="pos" value="50.24522, 3.64779" style="width:260px"></label></div>
+     <div class="run-options"><label>Thème <select id="theme"><option value="dark">Sombre</option><option value="light">Clair</option><option value="auto">Auto (appareil)</option></select></label></div>
+     <p id="themeStatus" class="home-status" role="status"></p>
     </details>
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">Version 2.7</p>
+  <p class="version">Version 2.8</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -1640,6 +1647,14 @@ $('dl').onclick=()=>{if(result.simulated)return;const a=document.createElement('
 rows();saved();
 updateDraftControl();
 startAutomaticTreadmill();
+$('theme').value=document.documentElement.dataset.theme;
+if(document.documentElement.dataset.themeStorageError)$('themeStatus').textContent='Impossible de lire le thème enregistré sur cet appareil.';
+$('theme').addEventListener('change',()=>{
+ const theme=$('theme').value;
+ document.documentElement.dataset.theme=theme;
+ try{localStorage.setItem('theme',theme);$('themeStatus').textContent=''}
+ catch{$('themeStatus').textContent='Impossible d’enregistrer le thème sur cet appareil.'}
+});
 if(!('speechSynthesis'in window)){$('voiceEnabled').checked=false;$('voiceEnabled').disabled=true;$('voiceStatus').textContent='Synthèse vocale non disponible sur ce navigateur.'}
 function updateSettingsSummary(){
  $('settingsSummary').textContent=`· Annonces ${$('voiceEnabled').checked?`${$('voiceLead').value} s avant`:'désactivées'} · Piste virtuelle ${$('gps').checked?'activée':'désactivée'}`

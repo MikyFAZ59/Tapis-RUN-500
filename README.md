@@ -17,6 +17,8 @@ La reconnexion automatique nécessite un navigateur compatible avec `Bluetooth.g
 
 Sur l'accueil, la pastille de chaque appareil est verte lorsqu'il est connecté et rouge sinon. Touchez une pastille pour afficher le détail de son état ou d'une erreur.
 
+Dans **Paramètres de séance**, choisissez le thème sombre (par défaut), clair ou automatique selon l'appareil. Le choix est conservé sur cet appareil.
+
 Sur l'accueil, **Plein écran** agrandit l'application dans les navigateurs compatibles ; l'application installée demande déjà ce mode au lancement. Choisissez **Démarrer en auto** pour envoyer au tapis les réglages de vitesse et de pente à chaque étape et une commande d'arrêt en fin de séance. Le pilotage nécessite un tapis connecté acceptant les commandes. Avec **Démarrer en manuel**, réglez et arrêtez le tapis vous-même ; les mesures reçues restent disponibles.
 
 Sans séance sélectionnée, **Démarrer en manuel** lance une **séance libre** sans programme ni durée cible : quatre gros boutons permettent de choisir l'allure de départ (4, 6, 8 ou 10 km/h), puis un compte à rebours visuel de 5 à 0 précède le lancement du tapis connecté acceptant les commandes Bluetooth à l'allure choisie. Si les annonces vocales sont activées, la voix compte de 5 à 1 puis dit « Début de séance ». Le démarrage peut être annulé pendant le choix ou le compte à rebours ; il est également annulé si l'application passe en arrière-plan. Vous pouvez ensuite régler la vitesse et la pente directement sur le tapis. Touchez la vitesse ou l'allure pour ouvrir le choix de vitesse : chaque bouton demande immédiatement au tapis la vitesse indiquée (11, 12, 13, 14, 15 ou 16 km/h) et peut donc aussi le ralentir ; **Annuler** ferme le choix sans envoyer de commande. L'application indique si la commande n'est pas confirmée et affiche les mesures réellement reçues. Vous arrêtez toujours le tapis vous-même. Le graphique se construit à partir des mesures reçues. L'application enregistre le temps, la distance calculée à partir de la vitesse reçue, le dénivelé calculé à partir de la pente reçue et, si connecté, le cardio. En cas d'interruption des mesures, le chronomètre continue et un avertissement signale que la distance ou le dénivelé est incomplet ; l'allure moyenne est masquée si la vitesse a manqué. La séance est enregistrée dans l'historique et peut être exportée en TCX. Cliquez à nouveau sur la séance sélectionnée pour la désélectionner ; un brouillon non enregistré est conservé sur l'appareil.
@@ -53,4 +55,4 @@ Seule la dernière séance de l'ancienne version peut être récupérée : les t
 
 ## Versions
 
-La version actuelle est la 2.7. La [version 1.16](./index.v1.16.html) reste accessible dans le navigateur ; l’application installée ouvre la version actuelle.
+La version actuelle est la 2.8. La [version 1.16](./index.v1.16.html) reste accessible dans le navigateur ; l’application installée ouvre la version actuelle.
