@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v2.9</title>
+<title>Fractionné tapis v2.10</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -98,13 +98,8 @@ svg{width:100%;height:110px;display:block}
 .preview-options{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:12px;color:var(--mut)}
 .preview-options label{display:flex;align-items:center;gap:7px;color:inherit}
 .preview-options input{width:auto;min-height:0}
-.result-chart svg{height:auto;max-height:none;aspect-ratio:1000/390}
+.result-chart svg{height:auto;max-height:none;aspect-ratio:1000/480}
 .result-chart{--plot-speed:var(--session-speed);--plot-elevation:var(--session-timer);--plot-grade:var(--session-grade);--plot-heart:var(--session-hr);--plot-grid:var(--line);--plot-axis:var(--mut);--plot-text:var(--ink)}
-.result-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:20px;color:#d4e0e4;font-size:14px}
-.result-legend span{display:flex;align-items:center;gap:7px}
-.result-legend i{width:20px;height:4px;background:#55b5dc;display:inline-block}
-.result-legend .elevation-key{background:#c5df51}
-.result-legend .heart-key{background:#f06b6b}
 .hr-toggle{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px;color:#d4e0e4}
 .hr-toggle input{width:auto;min-height:0}
 .end-actions{max-width:1100px;margin:auto}
@@ -282,7 +277,7 @@ button:disabled{opacity:.45;cursor:default}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(min-width:700px) and (min-height:500px) and (orientation:landscape){
  body.ending main{width:100%;max-width:1240px}
- body.ending .result-chart svg{height:clamp(220px,35vh,300px);aspect-ratio:auto}
+ body.ending .result-chart svg{height:clamp(270px,42vh,360px);aspect-ratio:auto}
 }
 @media(max-width:650px){
  .result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -323,7 +318,7 @@ body.running .run-plot-card{--plot-speed:var(--speed);--plot-elevation:var(--ses
 .free-speed-value,.free-pace-value{display:contents}
 .free-pace-label{display:none}
 .run-values.is-last .next-step-name{width:100%}
-body.running .legend,body.ending .result-legend{color:var(--mut)}
+body.running .legend{color:var(--mut)}
 body.running .run-metrics{background:var(--card)}
 body.running .run-metrics .metric+.metric{border-left:1px solid var(--line)}
 body.running .run-metrics .metric span,body.ending .result-metrics .metric span{color:var(--mut)}
@@ -380,9 +375,6 @@ body.history-detail #history{color:var(--ink)}
  body.history-detail main>h1,body.history-detail main>#installApp{grid-column:1/-1}
 }
 @media(max-width:899px){body.history-detail #history{display:none}}
-.result-legend i{background:var(--session-speed)}
-.result-legend .elevation-key{background:var(--session-timer)}
-.result-legend .heart-key{background:var(--session-hr)}
 @media(min-width:700px) and (min-height:500px) and (orientation:landscape){
  body.running.free-running{--free-value-size:clamp(26px,min(7.5vh,calc((17vw - 27px) / 3.5)),64px)}
  body.running{overflow:hidden}
@@ -478,7 +470,7 @@ body.history-detail #history{color:var(--ink)}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">Version 2.9</p>
+  <p class="version">Version 2.10</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -583,7 +575,6 @@ body.history-detail #history{color:var(--ink)}
    <tbody id="effortRows"></tbody>
   </table></div>
   <div class="result-chart"><h3>Profil de la séance</h3><label class="hr-toggle"><input id="showHr" type="checkbox"> Afficher la fréquence cardiaque</label><div id="resultPlot"></div>
-   <div class="result-legend"><span><i></i>Vitesse (km/h)</span><span><i class="elevation-key"></i>Dénivelé cumulé (m)</span><span id="heartLegend" hidden><i class="heart-key"></i>Fréquence cardiaque (bpm)</span></div>
    <p id="heartPlotStatus" role="status" style="text-align:center"></p>
   </div>
  </section>
@@ -1510,13 +1501,13 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
  const freePlot=target==='runPlot'&&r.free;
  const left=78,right=showHeartRate?148:showElevation&&showGrade?210:78,viewWidth=1000+right-78;
  const bounds=freePlot&&window.matchMedia('(min-width:700px) and (min-height:500px) and (orientation:landscape)').matches?$(target).getBoundingClientRect():null;
- const viewHeight=bounds?.width&&bounds.height?Math.round(viewWidth*bounds.height/bounds.width):freePlot?600:390;
+ const viewHeight=bounds?.width&&bounds.height?Math.round(viewWidth*bounds.height/bounds.width):freePlot?600:target==='resultPlot'?480:390;
  const top=38,bottom=62,w=viewWidth-left-right,h=viewHeight-top-bottom;
  const maxSpeed=Math.max(5,Math.ceil(Math.max(0,...pts.map(p=>p.speed))/5)*5);
  const maxElevation=Math.max(5,Math.ceil(Math.max(0,...pts.map(p=>p.elevation))/5)*5);
  const maxGrade=Math.max(2,Math.ceil(Math.max(0,...gradeSegments.map(p=>p.grade))/2)*2);
- const minHeartRate=freePlot?Math.min(60,...heartPoints.map(p=>Math.floor(p.heartRate/10)*10)):0;
- const maxHeartRate=Math.max(freePlot?180:100,Math.ceil(Math.max(0,...heartPoints.map(p=>p.heartRate))/20)*20);
+ const minHeartRate=target==='resultPlot'&&hasHeartRate?Math.min(...heartPoints.map(p=>p.heartRate)):freePlot?Math.min(60,...heartPoints.map(p=>Math.floor(p.heartRate/10)*10)):0;
+ const maxHeartRate=Math.max(freePlot?180:100,minHeartRate+20,Math.ceil(Math.max(0,...heartPoints.map(p=>p.heartRate))/20)*20);
  const x=t=>left+Math.min(total,Math.max(0,t))/total*w;
  const ySpeed=v=>top+h-(v/maxSpeed)*h,yElevation=v=>top+h-(v/maxElevation)*h;
  const yGrade=v=>top+h-(v/maxGrade)*h;
@@ -1543,7 +1534,6 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
    <text x="${xx}" y="${top+h+25}" text-anchor="middle" fill="var(--plot-text)">${formatElapsed(tt)}</text>`
  }).join('');
  if(target==='resultPlot'){
-  $('heartLegend').hidden=!showHeartRate;
   $('heartPlotStatus').textContent=showHeartRate&&!hasHeartRate?'Aucune donnée de fréquence cardiaque enregistrée pour cette séance.':''
  }else if(target==='previewPlot'){
   $('previewElevationLegend').hidden=!showElevation;
