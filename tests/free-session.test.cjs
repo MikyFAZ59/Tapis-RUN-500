@@ -9,6 +9,8 @@ const measurement = html.slice(html.indexOf('function freeMeasurement('), html.i
 const tick = html.slice(html.indexOf('function tick(){'), html.indexOf('function advance(){'));
 const tcx = html.slice(html.indexOf('function tcx('), html.indexOf("$('dl').onclick="));
 const startFree = html.slice(html.indexOf('function freeControlCommand('), html.indexOf('function lap(){'));
+const startProgram = html.slice(html.indexOf('function startSession('), html.indexOf("$('start').onclick="));
+const finishSession = html.slice(html.indexOf('function finish(){'), html.indexOf('function openHistoryDb(){'));
 
 function startHarness({connected = true, writable = true, rejectOpcode = null, failWrite = null, noReply = null} = {}) {
  const choices = [4,6,8,10].map(speed => ({dataset:{speed:String(speed)}, focus() {}, onclick:null}));
@@ -52,7 +54,7 @@ function startHarness({connected = true, writable = true, rejectOpcode = null, f
   assert.equal(timer.delay, 1000);
   timeouts.delete(id);timer.fn();
  };
- const start = async (speed = 10) => { const pending = click(); await choose(speed); if (connected && writable) for (let i=0;i<5;i++) step(); return pending; };
+ const start = async (speed = 10) => { const pending = click(); await choose(speed); for (let i=0;i<5;i++) step(); return pending; };
  return {context, elements, writes, timeouts, spoken, events, choices, click, choose, step, start};
 }
 
@@ -135,14 +137,64 @@ test('backgrounding the application cancels the countdown', async () => {
  assert.equal(h.timeouts.size, 0);
 });
 
-test('shows an error beside the free-session button when the treadmill cannot be controlled', async () => {
- for (const options of [{connected:false}, {writable:false}]) {
-  const h = startHarness(options);
-  await h.click();
-  assert.match(h.elements.get('startStatus').textContent, /Connectez un tapis/);
-  assert.equal(h.context.S, null);
-  assert.deepEqual(h.writes, []);
+test('simulates a free session without a treadmill and never sends commands', async () => {
+ const h = startHarness({connected:false});
+ const pending = h.click();
+ assert.equal(h.elements.get('countdownSimulation').hidden, false);
+ await h.choose(6);
+ for(let i=0;i<5;i++) h.step();
+ await pending;
+ assert.equal(h.context.S.simulated, true);
+ assert.equal(h.context.S.simulationSpeed, 6);
+ assert.deepEqual(h.writes, []);
+});
+
+test('shows an error when the connected treadmill cannot be controlled', async () => {
+ const h = startHarness({writable:false});
+ await h.click();
+ assert.match(h.elements.get('startStatus').textContent, /Connectez un tapis/);
+ assert.equal(h.context.S, null);
+ assert.deepEqual(h.writes, []);
+});
+
+test('programmed sessions without a treadmill use simulation in either mode', () => {
+ for (const auto of [true, false]) {
+  const elements = new Map();
+  const context = vm.createContext({
+   $: id => {
+    if (!elements.has(id)) elements.set(id, {textContent:'',value:id === 'name'?'Test':'',checked:false});
+    return elements.get(id);
+   },
+   freeStarting:false, pendingHistoryResult:null, prog:[{name:'Effort',d:'1:00',s:10,i:2,type:'effort'}],
+   stepType:step=>step.type, sec:()=>60, treadmillData:null, treadmillDevice:null, cp:null,
+   Date, AudioContext:class {}, lap(){}, point(){}, buildRunPlot(){}, view(){}, wake(){}, tick(){},
+   setInterval(){return 1}, draw(){}
+  });
+  vm.runInContext(startProgram, context);
+  vm.runInContext(`startSession(${auto})`, context);
+  assert.equal(context.S.simulated, true);
+  assert.equal(context.S.autoControl, false);
+  assert.match(elements.get('runControlStatus').textContent, /Simulation/);
  }
+});
+
+test('finishing a simulation does not stop a treadmill or save a result', () => {
+ const elements = new Map(), calls = [];
+ const context = vm.createContext({
+  $: id => {
+   if (!elements.has(id)) elements.set(id, {textContent:'',checked:false,value:''});
+   return elements.get(id);
+  },
+  S:{simulated:true,name:'Test',t0:1,T:2,D:3,U:0,pts:[],laps:[]},
+  timer:1, lock:null, window:{}, crypto:{randomUUID:()=> 'simulation'},
+  clearInterval(){}, voicePause(){}, stopTreadmill(){calls.push('stop')},
+  showEnd(){calls.push('show')}, savePendingHistory(){calls.push('save')}
+ });
+ vm.runInContext(finishSession, context);
+ vm.runInContext('finish()', context);
+ assert.deepEqual(calls, ['show']);
+ assert.equal(context.pendingHistoryResult, null);
+ assert.equal(context.result.simulated, true);
 });
 
 test('does not start the belt if the target speed is rejected', async () => {

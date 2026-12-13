@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v2.5</title>
+<title>Fractionné tapis v2.6</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -397,7 +397,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
     <p id="exportStatus" role="status" aria-live="polite"></p>
    </section>
    <section class="dashboard-preview">
-    <div class="preview-heading"><h2 id="selectedTitle">Aucune séance sélectionnée</h2><span class="preview-badge" id="selectedStatus" hidden></span><button id="deselectTraining" hidden>Désélectionner</button></div>
+    <div class="preview-heading"><h2 id="selectedTitle">Aucune séance sélectionnée</h2><span class="preview-badge" id="selectedStatus" hidden></span></div>
     <div class="preview-card">
      <p class="preview-empty" id="previewEmpty">Sélectionnez une séance ou créez-en une pour afficher son profil.</p>
      <div id="previewContent" hidden>
@@ -414,7 +414,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
       </div>
      </div>
     </div>
-    <div class="preview-actions"><button class="go" id="start" disabled><strong>▶ &nbsp;Démarrer en auto</strong><small>Vitesse et pente pilotées</small></button><button id="startManual"><strong>▶ &nbsp;Démarrer en manuel</strong><small id="manualHint">Séance libre · départ à 10 km/h</small></button></div>
+    <div class="preview-actions"><button class="go" id="start" disabled><strong>▶ &nbsp;Démarrer en auto</strong><small>Vitesse et pente pilotées</small></button><button id="startManual"><strong>▶ &nbsp;Démarrer en manuel</strong><small id="manualHint">Séance libre · choix de l’allure de départ</small></button></div>
     <p id="startStatus" class="home-status" role="status"></p>
     <p id="homeFullStatus" class="home-status" role="status"></p>
     <p id="classificationStatus" class="classification-status" role="status"></p>
@@ -430,7 +430,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">Version 2.5</p>
+  <p class="version">Version 2.6</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -453,6 +453,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
 <div id="freeCountdown" class="countdown-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="countdownTitle">
  <div class="countdown-card">
   <h2 id="countdownTitle">Allure de départ</h2>
+  <p id="countdownSimulation" role="status" hidden>Tapis non connecté au démarrage : simulation sans pilotage ni enregistrement.</p>
   <div id="speedChoices" class="speed-choices" role="group" aria-label="Allure de départ">
    <button type="button" data-speed="4">4<small>km/h</small></button>
    <button type="button" data-speed="6">6<small>km/h</small></button>
@@ -591,8 +592,7 @@ function updateSelected(){
  $('selectedTitle').textContent=editing?$('name').value.trim()||'Nouvelle séance':'Aucune séance sélectionnée';
  $('selectedStatus').hidden=!editing;
  $('selectedStatus').textContent=editing&&selectedName&&snapshot()===baseline?'Enregistrée':'Non enregistrée';
- $('editProgram').disabled=!editing;
- $('deselectTraining').hidden=!editing
+ $('editProgram').disabled=!editing
 }
 function setEditor(open){
  $('dashboard').hidden=open;$('programEditor').hidden=!open;
@@ -662,7 +662,14 @@ function renderTrainingList(){
  list.innerHTML='';
  const names=Object.keys(lib).sort((a,b)=>a.localeCompare(b,'fr')).filter(n=>n.toLocaleLowerCase('fr').includes(query));
  $('trainingCount').textContent=`${Object.keys(lib).length} séance${Object.keys(lib).length===1?'':'s'} enregistrée${Object.keys(lib).length===1?'':'s'}`;
- if(!names.length){
+ if(editing&&!selectedName){
+  const button=document.createElement('button');button.type='button';button.className='training-card';
+  button.setAttribute('aria-pressed','true');
+  const title=document.createElement('span');title.className='training-card-title';title.textContent=$('name').value.trim()||'Nouvelle séance';
+  const meta=document.createElement('span');meta.className='training-card-meta';meta.textContent='Brouillon · cliquer pour désélectionner';
+  button.append(title,meta);button.onclick=deselectTraining;list.append(button)
+ }
+ if(!names.length&&!(editing&&!selectedName)){
   const empty=document.createElement('p');empty.className='training-empty';
   empty.textContent=query?'Aucune séance ne correspond à cette recherche.':'Aucune séance enregistrée pour le moment. Importez un fichier XML ou enregistrez votre programme ci-dessous.';
   list.append(empty);return
@@ -676,7 +683,8 @@ function renderTrainingList(){
    const item=document.createElement('span'),label=document.createElement('span'),number=document.createElement('strong');
    label.textContent=['Étapes','Durée','Odomètre'][i];number.textContent=value;item.append(label,number);meta.append(item)
   });
-  button.append(title,meta);button.onclick=()=>selectTraining(n);
+  if(editing&&selectedName===n){const hint=document.createElement('span');hint.textContent='Appuyer à nouveau pour désélectionner';meta.append(hint)}
+  button.append(title,meta);button.onclick=()=>editing&&selectedName===n?deselectTraining():selectTraining(n);
   list.append(button)
  })
 }
@@ -697,14 +705,14 @@ $('newTraining').onclick=()=>{
  setEditor(true);$('name').focus()
 };
 $('editProgram').onclick=()=>{if(editing)setEditor(true)};
-$('editorBack').onclick=()=>setEditor(false);
-$('deselectTraining').onclick=()=>{
+$('editorBack').onclick=()=>{setEditor(false);renderTrainingList()};
+function deselectTraining(){
  if(freeStarting)return;
  if(editing&&snapshot()!==baseline&&!persistDraft())return;
  editing=false;selectedName=null;prog=[];$('name').value='';
  setEditor(false);rows(false);saved();updateDraftControl();
  $('importStatus').textContent=draftNeedsRestore()?'Brouillon conservé sur cet appareil.':''
-};
+}
 $('restoreDraft').onclick=()=>{
  if(!pendingDraft||editing||freeStarting)return;
  const draft=structuredClone(pendingDraft);
@@ -877,7 +885,7 @@ async function connectTreadmill(dev){
   let control=null;
   try{control=await sv.getCharacteristic(0x2AD9);await control.startNotifications()}catch{control=null}
   if(!dev.gatt.connected)throw Error('Le tapis a été déconnecté.');
-  treadmillData=td;cp=control;if(cp&&!S?.free)cmd([0]);
+  treadmillData=td;cp=control;if(cp&&!freeStarting&&!S?.free&&!S?.simulated)cmd([0]);
   status('Connecté à '+(dev.name||'votre tapis')+(cp?'':' (lecture seule)')+treadmillStorageWarning)
  }catch(e){
   if(td)td.removeEventListener('characteristicvaluechanged',data);
@@ -1037,15 +1045,16 @@ function startSession(autoControl){
   $('rows').children[unclassified].querySelector('select').focus();return
  }
  const q=prog.map(p=>({...p,t:sec(p.d)})).filter(p=>p.t);if(!q.length)return;
- if(autoControl&&(!cp||!treadmillDevice?.gatt.connected)){
+ const simulated=!treadmillData||!treadmillDevice?.gatt.connected;
+ if(autoControl&&!simulated&&!cp){
   $('startStatus').textContent='Mode auto indisponible : connectez un tapis acceptant les commandes, ou choisissez le mode manuel.';return
  }
  $('startStatus').textContent='';
- $('runControlStatus').textContent='';
+ $('runControlStatus').textContent=simulated?'Simulation : tapis non connecté au démarrage, aucun pilotage ni enregistrement.':'';
  $('endControlStatus').textContent='';
  $('nextStep').hidden=false;$('skip').hidden=false;$('runLegend').hidden=false;$('freeLegend').hidden=true;
  try{ac=new AudioContext()}catch{}
- S={q,k:0,el:0,T:0,D:0,U:0,last:Date.now(),t0:Date.now(),clock:Date.now(),paused:false,pts:[],laps:[],announcedNext:false,autoControl,name:$('name').value.trim()||'Séance'};
+ S={q,k:0,el:0,T:0,D:0,U:0,last:Date.now(),t0:Date.now(),clock:Date.now(),paused:false,pts:[],laps:[],announcedNext:false,autoControl:autoControl&&!simulated,simulated,name:$('name').value.trim()||'Séance'};
  lap();point();buildRunPlot();view('run');wake();if($('voiceEnabled').checked)speakSegment(q[0],'Début');timer=setInterval(tick,250);draw()
 }
 $('start').onclick=()=>startSession(true);
@@ -1122,13 +1131,13 @@ function freeStartCountdown(target,speed){
    }catch(error){$('countdownVoiceStatus').textContent='Compte à rebours vocal indisponible.'}
   };
   const next=()=>{
-   if(cp!==target||!treadmillDevice?.gatt.connected){$('startStatus').textContent='Tapis déconnecté : démarrage annulé.';finish(false);return}
+   if(target&&(cp!==target||!treadmillDevice?.gatt.connected)){$('startStatus').textContent='Tapis déconnecté : démarrage annulé.';finish(false);return}
    announce();
    if(remaining===0){finish(true);return}
    remaining--;timerId=setTimeout(next,1000)
   };
   document.addEventListener('visibilitychange',visibilityChanged);window.addEventListener('pagehide',pageHidden);
-  $('countdownTitle').textContent=`Démarrage du tapis à ${speed} km/h`;
+  $('countdownTitle').textContent=target?`Démarrage du tapis à ${speed} km/h`:`Simulation à ${speed} km/h`;
   $('speedChoices').hidden=true;$('countdownValue').hidden=false;
   $('countdownVoiceStatus').textContent='';$('cancelCountdown').disabled=false;
   $('cancelCountdown').onclick=()=>{$('startStatus').textContent='Démarrage annulé.';finish(false)};
@@ -1139,24 +1148,28 @@ function freeStartCountdown(target,speed){
 async function startFreeSession(){
  if(freeStarting||S)return;
  if(pendingHistoryResult){result=pendingHistoryResult;resultFromHistory=false;showEnd();$('historySaveStatus').textContent='Enregistrez d’abord la séance précédente dans l’historique.';return}
- if(!treadmillData||!treadmillDevice?.gatt.connected||!cp){
+ const simulated=!treadmillData||!treadmillDevice?.gatt.connected;
+ if(!simulated&&!cp){
   $('startStatus').textContent='Connectez un tapis acceptant les commandes Bluetooth pour démarrer la séance libre.';return
  }
  freeStarting=true;$('startManual').disabled=true;$('startStatus').textContent='';
- const target=cp;
+ const target=simulated?null:cp;
+ $('countdownSimulation').hidden=!simulated;
  try{
   const speed=await freeChooseSpeed();
   if(speed===null)return;
   if(!await freeStartCountdown(target,speed))return;
-  await Q;
-  const command=Math.round(speed*100);
-  await freeControlCommand(target,[0]);
-  await freeControlCommand(target,[2,command&255,command>>8]);
-  await freeControlCommand(target,[7]);
+  if(!simulated){
+   await Q;
+   const command=Math.round(speed*100);
+   await freeControlCommand(target,[0]);
+   await freeControlCommand(target,[2,command&255,command>>8]);
+   await freeControlCommand(target,[7])
+  }
   $('startStatus').textContent='';$('runControlStatus').textContent='';$('endControlStatus').textContent='';
   $('nextStep').hidden=true;$('skip').hidden=true;$('runLegend').hidden=true;$('freeLegend').hidden=false;
   const now=Date.now();
-  S={free:true,autoControl:false,T:0,D:0,U:0,last:now,t0:now,clock:now,paused:false,pts:[],laps:[{start:now,from:0,T:0,D:0,type:'effort'}],missingSpeed:0,missingIncline:0,name:'Séance libre'};
+  S={free:true,autoControl:false,simulated,simulationSpeed:simulated?speed:null,T:0,D:0,U:0,last:now,t0:now,clock:now,paused:false,pts:[],laps:[{start:now,from:0,T:0,D:0,type:'effort'}],missingSpeed:0,missingIncline:0,name:'Séance libre'};
   point();view('run');wake();timer=setInterval(tick,250);draw()
  }catch(error){
   $('startStatus').textContent=`Démarrage impossible : ${error.message}. Vérifiez le tapis et arrêtez-le manuellement si nécessaire.`;
@@ -1165,10 +1178,10 @@ async function startFreeSession(){
 function lap(){send();S.laps.push({start:S.clock,from:S.pts.length,T:0,D:0,type:stepType(S.q[S.k])})}
 function point(){
  if(S.free){
-  const m=freeMeasurement(M,Date.now()),speed=S.paused?0:m.speed===null?null:m.speed/3.6;
+  const m=S.simulated?{speed:S.simulationSpeed,incline:0}:freeMeasurement(M,Date.now()),speed=S.paused?0:m.speed===null?null:m.speed/3.6;
   S.pts.push({time:S.clock,elapsed:S.T,d:S.D,distanceKnown:!S.missingSpeed,a:S.missingSpeed||S.missingIncline?null:100+S.U,e:S.missingSpeed||S.missingIncline?null:S.U,v:speed,hr:freshHeartRate(),paused:S.paused});return
  }
- const measured=fresh(),speed=S.paused?0:(measured?.v??S.q[Math.min(S.k,S.q.length-1)].s)/3.6;
+ const measured=S.simulated?null:fresh(),speed=S.paused?0:(measured?.v??S.q[Math.min(S.k,S.q.length-1)].s)/3.6;
  S.pts.push({time:S.clock,elapsed:S.T,d:S.D,a:100+S.U,e:S.U,v:speed,hr:freshHeartRate(),paused:S.paused})
 }
 function tick(){
@@ -1176,7 +1189,7 @@ function tick(){
  const now=Date.now();let dt=(now-S.last)/1000;S.last=now;if(S.paused){S.clock+=dt*1000;return}
  if(S.free){
   while(dt>0){
-   const h=Math.min(dt,1),m=freeMeasurement(M,now-dt*1000+h*500),L=S.laps[0];
+   const h=Math.min(dt,1),m=S.simulated?{speed:S.simulationSpeed,incline:0}:freeMeasurement(M,now-dt*1000+h*500),L=S.laps[0];
    const d=m.speed===null?0:m.speed/3.6*h;
    S.clock+=h*1000;S.T+=h;S.D+=d;L.T+=h;L.D+=d;
    if(m.speed===null)S.missingSpeed+=h;
@@ -1185,7 +1198,7 @@ function tick(){
   }
   draw();return
  }
- while(dt>0&&S){const p=S.q[S.k],h=Math.min(dt,p.t-S.el,1),m=fresh(),d=(m?.v??p.s)/3.6*h,L=S.laps.at(-1),before=p.t-S.el;
+ while(dt>0&&S){const p=S.q[S.k],h=Math.min(dt,p.t-S.el,1),m=S.simulated?null:fresh(),d=(m?.v??p.s)/3.6*h,L=S.laps.at(-1),before=p.t-S.el;
   S.clock+=h*1000;S.el+=h;S.T+=h;S.D+=d;S.U+=d*Math.max(0,m?.i??p.i)/100;L.T+=h;L.D+=d;dt-=h;
   const upcoming=S.q[S.k+1],lead=+$('voiceLead').value;
   if(upcoming&&!S.announcedNext&&p.t-S.el<=lead){speakSegment(upcoming);S.announcedNext=true}
@@ -1199,14 +1212,14 @@ function advance(){
 }
 function draw(){
  if(S.free){
-  const m=freeMeasurement(M,Date.now());
+  const m=S.simulated?{speed:S.simulationSpeed,incline:0}:freeMeasurement(M,Date.now());
   $('step').textContent='Séance libre';$('left').textContent=mmss(S.T).padStart(5,'0');
   $('spd').textContent=m.speed===null?'—':m.speed.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
   $('pace').textContent=m.speed===null?'—':pace(m.speed);$('inc').textContent=m.incline===null?'—':m.incline;
   $('elapsed').textContent=mmss(S.T);$('distance').textContent=formatDistance(S.D);$('elevation').textContent=Math.round(S.U)+' m';
   $('heartRate').textContent=freshHeartRate()?`${freshHeartRate()} bpm`:'—';
   $('meas').textContent=m.speed===null?'Vitesse du tapis indisponible : la distance ne peut pas être enregistrée.':m.incline===null?'Pente non transmise : dénivelé incomplet.':'';
-  $('runControlStatus').textContent=S.missingSpeed?'Connexion ou vitesse interrompue : distance et allure seront incomplètes.':S.missingIncline?'Pente non transmise : dénivelé incomplet.':'';
+  $('runControlStatus').textContent=S.simulated?'Simulation : tapis non connecté au démarrage, aucun pilotage ni enregistrement.':S.missingSpeed?'Connexion ou vitesse interrompue : distance et allure seront incomplètes.':S.missingIncline?'Pente non transmise : dénivelé incomplet.':'';
   if(S.plotPoints!==S.pts.length){drawResultPlot(S,'runPlot',true);S.plotPoints=S.pts.length}
   $('pause').textContent=S.paused?'Reprendre':'Pause';return
  }
@@ -1219,7 +1232,7 @@ function draw(){
  $('spd').textContent=p.s.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});$('pace').textContent=pace(p.s);$('inc').textContent=p.i;
  $('elapsed').textContent=mmss(S.T);$('distance').textContent=(S.D/1000).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' km';$('elevation').textContent=Math.round(S.U)+' m';
  $('heartRate').textContent=freshHeartRate()?`${freshHeartRate()} bpm`:'—';
- const m=fresh();$('meas').textContent=m?`Tapis : ${m.v??'?'} km/h, pente ${m.i??'?'} %`:'';
+ const m=S.simulated?null:fresh();$('meas').textContent=m?`Tapis : ${m.v??'?'} km/h, pente ${m.i??'?'} %`:'';
  updateRunCursor(S.q.reduce((t,step)=>t+step.t,0));
  $('pause').textContent=S.paused?'Reprendre':'Pause'}
 $('pause').onclick=()=>{tick();if(!S)return;S.paused=!S.paused;voicePause(S.paused);point();draw()};
@@ -1247,9 +1260,10 @@ document.addEventListener('fullscreenchange',()=>{
 $('stop').onclick=()=>{if($('stop').textContent!='Confirmer la fin'){$('stop').textContent='Confirmer la fin';setTimeout(()=>$('stop').textContent='Terminer la séance',3000);return}tick();if(S){point();finish()}};
 let result=load('result',null),resultFromHistory=false,pendingHistoryResult=null;
 function finish(){clearInterval(timer);voicePause(true);if('speechSynthesis'in window)speechSynthesis.cancel();try{lock?.release()}catch{}
- stopTreadmill();
- result={id:crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,gps:$('gps').checked,pos:$('pos').value,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingIncline:S.missingIncline}:{})};S=null;
- resultFromHistory=false;pendingHistoryResult=result;showEnd();savePendingHistory()}
+ $('stop').textContent='Terminer la séance';
+ if(!S.simulated)stopTreadmill();
+ result={id:crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,gps:$('gps').checked,pos:$('pos').value,simulated:!!S.simulated,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingIncline:S.missingIncline}:{})};S=null;
+ resultFromHistory=false;pendingHistoryResult=result.simulated?null:result;showEnd();if(pendingHistoryResult)savePendingHistory()}
 function openHistoryDb(){
  return new Promise((resolve,reject)=>{
   const request=indexedDB.open('run500-history',1);
@@ -1437,6 +1451,8 @@ function drawPreviewPlot(){
 document.querySelector('#showHr').onchange=()=>{if(result)drawResultPlot(result)};
 function showEnd(){
  view('end');$('msg').textContent='';
+ $('dl').hidden=!!result.simulated;
+ if(result.simulated)$('endControlStatus').textContent='Simulation : séance non enregistrée et export TCX indisponible.';
  if(resultFromHistory)$('endControlStatus').textContent='';
  if(resultFromHistory){$('history').hidden=false;document.body.classList.add('history-detail')}
  const stats=effortStats(result),hasEfforts=!!stats?.efforts.length;
@@ -1481,7 +1497,7 @@ function tcx(r){
   return`<Lap StartTime="${iso(l.start)}"><TotalTimeSeconds>${l.T.toFixed(1)}</TotalTimeSeconds><DistanceMeters>${l.D.toFixed(1)}</DistanceMeters><Calories>0</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${pts.map(p=>`<Trackpoint><Time>${iso(p.time)}</Time>${p.distanceKnown===false?'':pos(p.d)}${Number.isFinite(p.a)?`<AltitudeMeters>${p.a.toFixed(2)}</AltitudeMeters>`:''}${p.distanceKnown===false?'':`<DistanceMeters>${p.d.toFixed(1)}</DistanceMeters>`}${p.hr?`<HeartRateBpm><Value>${p.hr}</Value></HeartRateBpm>`:''}${Number.isFinite(p.v)?`<Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>${p.v.toFixed(2)}</Speed></TPX></Extensions>`:''}</Trackpoint>`).join('')}</Track></Lap>`}).join('');
  const notes=r.free&&(r.missingSpeed||r.missingIncline)?'<Notes>Mesures incomplètes : vitesse ou pente indisponible pendant la séance.</Notes>':'';
  return`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Activities><Activity Sport="Running"><Id>${iso(r.t0)}</Id>${laps}${notes}<Creator xsi:type="Device_t"><Name>Tapis fractionne with barometer</Name><UnitId>0</UnitId><ProductID>0</ProductID><Version><VersionMajor>1</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator></Activity></Activities></TrainingCenterDatabase>`}
-$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tcx(result)],{type:'application/xml'}));
+$('dl').onclick=()=>{if(result.simulated)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tcx(result)],{type:'application/xml'}));
  a.download='tapis-'+new Date(result.t0).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.tcx';a.click();$('msg').textContent='Fichier enregistré dans les téléchargements.'};
 rows();saved();
 updateDraftControl();
