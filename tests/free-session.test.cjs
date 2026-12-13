@@ -11,9 +11,20 @@ const tcx = html.slice(html.indexOf('function tcx('), html.indexOf("$('dl').oncl
 const startFree = html.slice(html.indexOf('function freeControlCommand('), html.indexOf('function lap(){'));
 const startProgram = html.slice(html.indexOf('function startSession('), html.indexOf("$('start').onclick="));
 const finishSession = html.slice(html.indexOf('function finish(){'), html.indexOf('function openHistoryDb(){'));
+const plotResult = html.slice(html.indexOf('function resultPoints('), html.indexOf('function drawPreviewPlot(){'));
+const timeFormatting = html.slice(html.indexOf('const mmss='), html.indexOf('const pace='));
+
+test('formats elapsed time in hours from one hour onward', () => {
+ const context = vm.createContext({});
+ vm.runInContext(timeFormatting, context);
+ for (const [seconds, expected] of [[0,'0:00'],[3599.9,'59:59'],[3600,'1:00:00'],[3780,'1:03:00'],[36000,'10:00:00']]) {
+  assert.equal(vm.runInContext(`formatElapsed(${seconds})`, context), expected);
+ }
+});
 
 function startHarness({connected = true, writable = true, rejectOpcode = null, failWrite = null, noReply = null} = {}) {
  const choices = [4,6,8,10].map(speed => ({dataset:{speed:String(speed)}, focus() {}, onclick:null}));
+ const speedButtons = [11,12,13,14,15,16].map(speed => ({dataset:{speed:String(speed)}, disabled:false, onclick:null}));
  const elements = new Map(), writes = [], listeners = new Set(), timeouts = new Map(), spoken = [], events = new Map();
  let nextTimeout = 0;
  const speechSynthesis = {cancel() {}, resume() {}, speak(utterance) { spoken.push(utterance.text); }};
@@ -31,19 +42,20 @@ function startHarness({connected = true, writable = true, rejectOpcode = null, f
  };
  const context = vm.createContext({
   $: id => {
-   if (!elements.has(id)) elements.set(id, {textContent:'', disabled:false, hidden:false, checked:true, focus() {}});
+   if (!elements.has(id)) elements.set(id, {textContent:'', disabled:false, hidden:false, checked:true, focus() {}, showModal() {this.open=true}, close() {this.open=false}});
    if (id === 'speedChoices' && !elements.get(id).querySelectorAll) elements.get(id).querySelectorAll = () => choices;
+   if (id === 'freeSpeedControls' && !elements.get(id).querySelectorAll) elements.get(id).querySelectorAll = () => speedButtons;
    return elements.get(id);
   },
   cp:writable ? control : null, treadmillData:connected ? {} : null,
-  treadmillDevice:{gatt:{connected}}, Q:Promise.resolve(), freeStarting:false,
+  treadmillDevice:{gatt:{connected}}, Q:Promise.resolve(), freeStarting:false, freeSpeedBusy:false, freeSpeedBlocked:false,
   S:null, pendingHistoryResult:null, editing:false, prog:[], sec:()=>0, Date, Uint8Array,
   window:{speechSynthesis, SpeechSynthesisUtterance, addEventListener(name, fn) {events.set(name, fn);}, removeEventListener(name) {events.delete(name);}},
   document:{hidden:false, addEventListener(name, fn) {events.set(name, fn);}, removeEventListener(name) {events.delete(name);}},
   speechSynthesis, SpeechSynthesisUtterance,
   setTimeout(fn, delay) { const id = ++nextTimeout; timeouts.set(id, {fn, delay}); return id; },
   clearTimeout(id) { timeouts.delete(id); },
-  setInterval() { return 1; }, point() {}, view() {}, wake() {}, draw() {}
+  setInterval() { return 1; }, point() {}, view() {}, wake() {}, draw() {}, tick() {}
  });
  vm.runInContext(startFree, context);
  const click = () => vm.runInContext('startFreeSession()', context);
@@ -55,7 +67,11 @@ function startHarness({connected = true, writable = true, rejectOpcode = null, f
   timeouts.delete(id);timer.fn();
  };
  const start = async (speed = 10) => { const pending = click(); await choose(speed); for (let i=0;i<5;i++) step(); return pending; };
- return {context, elements, writes, timeouts, spoken, events, choices, click, choose, step, start};
+ const respond = opcode => {
+  const value = new DataView(new Uint8Array([0x80,opcode,1]).buffer);
+  for (const listener of listeners) listener({target:{value}});
+ };
+ return {context, elements, writes, timeouts, spoken, events, choices, speedButtons, click, choose, step, start, respond};
 }
 
 test('counts down visually and vocally before starting at the chosen speed', async () => {
@@ -73,14 +89,13 @@ test('counts down visually and vocally before starting at the chosen speed', asy
   h.step();
  }
  await pending;
- assert.deepEqual(h.spoken, ['5','4','3','2','1','0']);
+ assert.deepEqual(h.spoken, ['5','4','3','2','1','Début de séance']);
  assert.equal(h.elements.get('countdownValue').textContent, '0');
  assert.deepEqual(h.writes, [[0], [2, 232, 3], [7]]);
  assert.equal(h.elements.get('freeCountdown').hidden, true);
  assert.equal(h.context.S.free, true);
  assert.equal(h.context.S.autoControl, false);
  assert.equal(h.elements.get('skip').hidden, true);
- assert.equal(h.elements.get('freeLegend').hidden, false);
 });
 
 test('each proposed speed is sent as the target speed', async () => {
@@ -157,6 +172,129 @@ test('shows an error when the connected treadmill cannot be controlled', async (
  assert.deepEqual(h.writes, []);
 });
 
+test('quick speed buttons request control and send each chosen speed', async () => {
+ for (const [speed, low, high] of [[11,76,4],[12,176,4],[13,20,5],[14,120,5],[15,220,5],[16,64,6]]) {
+  const h = startHarness();
+  h.context.S = {free:true,simulated:false,paused:false};
+  await vm.runInContext(`setFreeSpeed(${speed})`, h.context);
+  assert.deepEqual(h.writes, [[0], [2,low,high]]);
+  assert.match(h.elements.get('freeSpeedStatus').textContent, /Vitesse demandée/);
+  assert.ok(h.speedButtons.every(button=>!button.disabled));
+ }
+});
+
+test('quick speed reuses control acquired at the start of a connected free session', async () => {
+ const h = startHarness();
+ await h.start();
+ await vm.runInContext('setFreeSpeed(12)', h.context);
+ assert.deepEqual(h.writes, [[0],[2,232,3],[7],[2,176,4]]);
+});
+
+test('quick speed updates simulation without sending treadmill commands', async () => {
+ const h = startHarness({connected:false});
+ h.context.S = {free:true,simulated:true,paused:false,simulationSpeed:8};
+ await vm.runInContext('setFreeSpeed(13)', h.context);
+ assert.equal(h.context.S.simulationSpeed, 13);
+ assert.deepEqual(h.writes, []);
+ assert.match(h.elements.get('freeSpeedStatus').textContent, /Simulation/);
+});
+
+test('speed and pace open the chooser, cancellation sends nothing, and a choice closes it', async () => {
+ const h = startHarness({connected:false});
+ h.context.S = {free:true,simulated:true,paused:false,simulationSpeed:8};
+ const dialog = h.elements.get('freeSpeedControls');
+ for (const id of ['openSpeedFromSpeed','openSpeedFromPace']) {
+  h.elements.get(id).onclick();
+  assert.equal(dialog.open, true);
+  h.elements.get('cancelFreeSpeed').onclick();
+  assert.equal(dialog.open, false);
+ }
+ assert.deepEqual(h.writes, []);
+ h.elements.get('openSpeedFromSpeed').onclick();
+ await h.speedButtons.find(button=>button.dataset.speed==='16').onclick();
+ assert.equal(dialog.open, false);
+ assert.equal(h.context.S.simulationSpeed, 16);
+ assert.match(h.elements.get('runSpeedStatus').textContent, /16 km\/h/);
+ assert.deepEqual(h.writes, []);
+});
+
+test('quick speed reports refusal, disconnection and pause without claiming success', async () => {
+ const refused = startHarness({rejectOpcode:2});
+ refused.context.S = {free:true,simulated:false,paused:false};
+ await vm.runInContext('setFreeSpeed(12)', refused.context);
+ assert.match(refused.elements.get('freeSpeedStatus').textContent, /non confirmée.*refusée/);
+ assert.deepEqual(refused.writes, [[0],[2,176,4]]);
+ for (const mode of ['disconnected','paused']) {
+  const h = startHarness({connected:mode !== 'disconnected'});
+  h.context.S = {free:true,simulated:false,paused:mode === 'paused'};
+  await vm.runInContext('setFreeSpeed(12)', h.context);
+  assert.deepEqual(h.writes, []);
+  assert.match(h.elements.get('freeSpeedStatus').textContent, mode === 'paused'?/Reprenez/:/déconnecté/);
+ }
+});
+
+test('a session ending during control acquisition prevents a delayed speed command', async () => {
+ const h = startHarness({noReply:0});
+ h.context.S = {free:true,simulated:false,paused:false};
+ const pending = vm.runInContext('setFreeSpeed(15)', h.context);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.ok(h.speedButtons.every(button=>button.disabled));
+ await vm.runInContext('setFreeSpeed(11)', h.context);
+ assert.deepEqual(h.writes, [[0]]);
+ h.context.S = null;
+ h.respond(0);
+ await pending;
+ assert.deepEqual(h.writes, [[0]]);
+ assert.ok(h.speedButtons.every(button=>!button.disabled));
+});
+
+test('a timed-out speed change blocks retries until the treadmill reconnects', async () => {
+ const h = startHarness({noReply:2});
+ h.context.S = {free:true,simulated:false,paused:false};
+ const pending = vm.runInContext('setFreeSpeed(12)', h.context);
+ while(h.writes.length<2)await new Promise(resolve=>setImmediate(resolve));
+ for(const timer of h.timeouts.values())timer.fn();
+ await pending;
+ assert.match(h.elements.get('freeSpeedStatus').textContent, /non confirmée.*Reconnectez/);
+ assert.equal(h.context.freeSpeedBlocked, true);
+ h.context.S = {free:true,simulated:false,paused:false};
+ await vm.runInContext('setFreeSpeed(13)', h.context);
+ assert.deepEqual(h.writes, [[0],[2,176,4]]);
+ assert.match(h.elements.get('freeSpeedStatus').textContent, /reconnectez/);
+ h.context.S = null;
+ await h.click();
+ assert.deepEqual(h.writes, [[0],[2,176,4]]);
+ assert.match(h.elements.get('startStatus').textContent, /reconnectez/);
+});
+
+test('free-session chart uses a taller plot and includes heart rates below 60 and above 180', () => {
+ const elements = new Map();
+ const context = vm.createContext({
+  $:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)},
+  window:{matchMedia:()=>({matches:false})}
+ });
+ vm.runInContext(timeFormatting + plotResult, context);
+ const chart = (rates) => {
+  context.testResult = {free:true,T:10,pts:rates.map((hr,i)=>({elapsed:i*10,v:2,e:0,hr}))};
+  vm.runInContext("drawResultPlot(testResult,'runPlot',true)", context);
+  return elements.get('runPlot').innerHTML;
+ };
+ let svg=chart([100,120]);
+ assert.match(svg, /viewBox="0 0 1070 600"/);
+ let labels=[...svg.matchAll(/fill="var\(--plot-heart\)">(\d+)<\/text>/g)].map(match=>Number(match[1]));
+ assert.deepEqual(labels, [60,90,120,150,180]);
+ svg=chart([52,190]);
+ labels=[...svg.matchAll(/fill="var\(--plot-heart\)">(\d+)<\/text>/g)].map(match=>Number(match[1]));
+ assert.equal(labels[0], 50);
+ assert.equal(labels.at(-1), 200);
+ context.window.matchMedia=()=>({matches:true});
+ elements.get('runPlot').getBoundingClientRect=()=>({width:800,height:640});
+ assert.match(chart([100,120]), /viewBox="0 0 1070 856"/);
+ context.testResult.T=3780;
+ vm.runInContext("drawResultPlot(testResult,'runPlot',true)", context);
+ assert.match(elements.get('runPlot').innerHTML, />1:03:00<\/text>/);
+});
+
 test('programmed sessions without a treadmill use simulation in either mode', () => {
  for (const auto of [true, false]) {
   const elements = new Map();
@@ -165,7 +303,7 @@ test('programmed sessions without a treadmill use simulation in either mode', ()
     if (!elements.has(id)) elements.set(id, {textContent:'',value:id === 'name'?'Test':'',checked:false});
     return elements.get(id);
    },
-   freeStarting:false, pendingHistoryResult:null, prog:[{name:'Effort',d:'1:00',s:10,i:2,type:'effort'}],
+   freeStarting:false, freeSpeedBusy:false, freeSpeedBlocked:false, pendingHistoryResult:null, prog:[{name:'Effort',d:'1:00',s:10,i:2,type:'effort'}],
    stepType:step=>step.type, sec:()=>60, treadmillData:null, treadmillDevice:null, cp:null,
    Date, AudioContext:class {}, lap(){}, point(){}, buildRunPlot(){}, view(){}, wake(){}, tick(){},
    setInterval(){return 1}, draw(){}
