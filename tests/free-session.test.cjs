@@ -199,16 +199,15 @@ test('quick speed updates simulation without sending treadmill commands', async 
  assert.match(h.elements.get('freeSpeedStatus').textContent, /Simulation/);
 });
 
-test('speed and pace open the chooser, cancellation sends nothing, and a choice closes it', async () => {
+test('only speed opens the chooser, cancellation sends nothing, and a choice closes it', async () => {
  const h = startHarness({connected:false});
  h.context.S = {free:true,simulated:true,paused:false,simulationSpeed:8};
  const dialog = h.elements.get('freeSpeedControls');
- for (const id of ['openSpeedFromSpeed','openSpeedFromPace']) {
-  h.elements.get(id).onclick();
-  assert.equal(dialog.open, true);
-  h.elements.get('cancelFreeSpeed').onclick();
-  assert.equal(dialog.open, false);
- }
+ assert.doesNotMatch(html, /id="openSpeedFromPace"/);
+ h.elements.get('openSpeedFromSpeed').onclick();
+ assert.equal(dialog.open, true);
+ h.elements.get('cancelFreeSpeed').onclick();
+ assert.equal(dialog.open, false);
  assert.deepEqual(h.writes, []);
  h.elements.get('openSpeedFromSpeed').onclick();
  await h.speedButtons.find(button=>button.dataset.speed==='16').onclick();
