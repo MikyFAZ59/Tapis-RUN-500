@@ -11,8 +11,11 @@ const tcx = html.slice(html.indexOf('function tcx('), html.indexOf("$('dl').oncl
 const startFree = html.slice(html.indexOf('function freeControlCommand('), html.indexOf('function lap(){'));
 
 function startHarness({connected = true, writable = true, rejectOpcode = null, failWrite = null, noReply = null} = {}) {
- const elements = new Map(), writes = [], listeners = new Set(), timeouts = new Map();
+ const choices = [4,6,8,10].map(speed => ({dataset:{speed:String(speed)}, focus() {}, onclick:null}));
+ const elements = new Map(), writes = [], listeners = new Set(), timeouts = new Map(), spoken = [], events = new Map();
  let nextTimeout = 0;
+ const speechSynthesis = {cancel() {}, resume() {}, speak(utterance) { spoken.push(utterance.text); }};
+ function SpeechSynthesisUtterance(text) { this.text = text; }
  const control = {
   addEventListener(name, fn) { listeners.add(fn); },
   removeEventListener(name, fn) { listeners.delete(fn); },
@@ -26,35 +29,117 @@ function startHarness({connected = true, writable = true, rejectOpcode = null, f
  };
  const context = vm.createContext({
   $: id => {
-   if (!elements.has(id)) elements.set(id, {textContent:'', disabled:false, hidden:false});
+   if (!elements.has(id)) elements.set(id, {textContent:'', disabled:false, hidden:false, checked:true, focus() {}});
+   if (id === 'speedChoices' && !elements.get(id).querySelectorAll) elements.get(id).querySelectorAll = () => choices;
    return elements.get(id);
   },
   cp:writable ? control : null, treadmillData:connected ? {} : null,
   treadmillDevice:{gatt:{connected}}, Q:Promise.resolve(), freeStarting:false,
-  S:null, pendingHistoryResult:null, Date, Uint8Array,
-  setTimeout(fn) { const id = ++nextTimeout; timeouts.set(id, fn); return id; },
+  S:null, pendingHistoryResult:null, editing:false, prog:[], sec:()=>0, Date, Uint8Array,
+  window:{speechSynthesis, SpeechSynthesisUtterance, addEventListener(name, fn) {events.set(name, fn);}, removeEventListener(name) {events.delete(name);}},
+  document:{hidden:false, addEventListener(name, fn) {events.set(name, fn);}, removeEventListener(name) {events.delete(name);}},
+  speechSynthesis, SpeechSynthesisUtterance,
+  setTimeout(fn, delay) { const id = ++nextTimeout; timeouts.set(id, {fn, delay}); return id; },
   clearTimeout(id) { timeouts.delete(id); },
   setInterval() { return 1; }, point() {}, view() {}, wake() {}, draw() {}
  });
  vm.runInContext(startFree, context);
- return {context, elements, writes, timeouts, click:() => elements.get('startFree').onclick()};
+ const click = () => vm.runInContext('startFreeSession()', context);
+ const flushTasks = () => new Promise(resolve => setImmediate(resolve));
+ const choose = async speed => { choices.find(button => button.dataset.speed === String(speed)).onclick(); await flushTasks(); };
+ const step = () => {
+  const [id, timer] = timeouts.entries().next().value;
+  assert.equal(timer.delay, 1000);
+  timeouts.delete(id);timer.fn();
+ };
+ const start = async (speed = 10) => { const pending = click(); await choose(speed); if (connected && writable) for (let i=0;i<5;i++) step(); return pending; };
+ return {context, elements, writes, timeouts, spoken, events, choices, click, choose, step, start};
 }
 
-test('starts a stopped treadmill at 5 km/h without requiring a speed reading', async () => {
+test('counts down visually and vocally before starting at the chosen speed', async () => {
  const h = startHarness();
- await h.click();
- assert.deepEqual(h.writes, [[0], [2, 244, 1], [7]]);
+ const pending = h.click();
+ assert.deepEqual(h.choices.map(button => button.dataset.speed), ['4','6','8','10']);
+ assert.equal(h.elements.get('speedChoices').hidden, false);
+ assert.deepEqual(h.writes, []);
+ await h.choose(10);
+ assert.equal(h.elements.get('speedChoices').hidden, true);
+ assert.match(h.elements.get('countdownTitle').textContent, /10 km\/h/);
+ for(let i=5;i>0;i--){
+  assert.equal(h.elements.get('countdownValue').textContent, String(i));
+  assert.deepEqual(h.writes, []);
+  h.step();
+ }
+ await pending;
+ assert.deepEqual(h.spoken, ['5','4','3','2','1','0']);
+ assert.equal(h.elements.get('countdownValue').textContent, '0');
+ assert.deepEqual(h.writes, [[0], [2, 232, 3], [7]]);
+ assert.equal(h.elements.get('freeCountdown').hidden, true);
  assert.equal(h.context.S.free, true);
  assert.equal(h.context.S.autoControl, false);
  assert.equal(h.elements.get('skip').hidden, true);
  assert.equal(h.elements.get('freeLegend').hidden, false);
 });
 
+test('each proposed speed is sent as the target speed', async () => {
+ for (const [speed, low, high] of [[4,144,1],[6,88,2],[8,32,3],[10,232,3]]) {
+  const h = startHarness();
+  await h.start(speed);
+  assert.deepEqual(h.writes, [[0], [2, low, high], [7]]);
+ }
+});
+
+test('cancelling the speed choice sends no commands', async () => {
+ const h = startHarness();
+ const pending = h.click();
+ h.elements.get('cancelCountdown').onclick();
+ await pending;
+ assert.deepEqual(h.writes, []);
+ assert.equal(h.context.S, null);
+ assert.equal(h.elements.get('freeCountdown').hidden, true);
+});
+
+test('cancelling the countdown sends no commands', async () => {
+ const h = startHarness();
+ const pending = h.click();
+ await h.choose(10);
+ h.step();
+ h.elements.get('cancelCountdown').onclick();
+ await pending;
+ assert.deepEqual(h.writes, []);
+ assert.equal(h.context.S, null);
+ assert.match(h.elements.get('startStatus').textContent, /annulé/);
+ assert.equal(h.timeouts.size, 0);
+});
+
+test('disconnecting during countdown cancels without sending commands', async () => {
+ const h = startHarness();
+ const pending = h.click();
+ await h.choose(10);
+ h.context.treadmillDevice.gatt.connected = false;
+ h.step();
+ await pending;
+ assert.deepEqual(h.writes, []);
+ assert.match(h.elements.get('startStatus').textContent, /déconnecté/);
+});
+
+test('backgrounding the application cancels the countdown', async () => {
+ const h = startHarness();
+ const pending = h.click();
+ await h.choose(10);
+ h.context.document.hidden = true;
+ h.events.get('visibilitychange')();
+ await pending;
+ assert.deepEqual(h.writes, []);
+ assert.match(h.elements.get('startStatus').textContent, /arrière-plan/);
+ assert.equal(h.timeouts.size, 0);
+});
+
 test('shows an error beside the free-session button when the treadmill cannot be controlled', async () => {
  for (const options of [{connected:false}, {writable:false}]) {
   const h = startHarness(options);
   await h.click();
-  assert.match(h.elements.get('importStatus').textContent, /Connectez un tapis/);
+  assert.match(h.elements.get('startStatus').textContent, /Connectez un tapis/);
   assert.equal(h.context.S, null);
   assert.deepEqual(h.writes, []);
  }
@@ -62,29 +147,29 @@ test('shows an error beside the free-session button when the treadmill cannot be
 
 test('does not start the belt if the target speed is rejected', async () => {
  const h = startHarness({rejectOpcode:2});
- await h.click();
- assert.deepEqual(h.writes, [[0], [2, 244, 1]]);
+ await h.start();
+ assert.deepEqual(h.writes, [[0], [2, 232, 3]]);
  assert.equal(h.context.S, null);
- assert.match(h.elements.get('importStatus').textContent, /refusée.*arrêtez-le manuellement/);
- assert.equal(h.elements.get('startFree').disabled, false);
+ assert.match(h.elements.get('startStatus').textContent, /refusée.*arrêtez-le manuellement/);
+ assert.equal(h.elements.get('startManual').disabled, false);
 });
 
 test('requires both a successful write and a matching response', async () => {
  const h = startHarness({failWrite:2});
- await h.click();
- assert.deepEqual(h.writes, [[0], [2, 244, 1]]);
+ await h.start();
+ assert.deepEqual(h.writes, [[0], [2, 232, 3]]);
  assert.equal(h.context.S, null);
- assert.match(h.elements.get('importStatus').textContent, /Écriture Bluetooth impossible/);
+ assert.match(h.elements.get('startStatus').textContent, /Écriture Bluetooth impossible/);
 });
 
 test('reports an unanswered start command without recording a false start', async () => {
  const h = startHarness({noReply:7});
- const pending = h.click();
+ const pending = h.start();
  while (h.writes.length < 3) await new Promise(resolve => setImmediate(resolve));
- for (const timeout of h.timeouts.values()) timeout();
+ for (const timeout of h.timeouts.values()) timeout.fn();
  await pending;
  assert.equal(h.context.S, null);
- assert.match(h.elements.get('importStatus').textContent, /Réponse du tapis non reçue.*arrêtez-le manuellement/);
+ assert.match(h.elements.get('startStatus').textContent, /Réponse du tapis non reçue.*arrêtez-le manuellement/);
 });
 
 function harness() {

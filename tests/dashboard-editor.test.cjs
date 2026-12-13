@@ -9,7 +9,7 @@ const source = html.slice(html.indexOf('function updateSelected()'), html.indexO
 
 function harness({editing = false, selectedName = null, name = '', dirty = false, draftStorageError = false} = {}) {
  const elements = Object.fromEntries(
-  ['selectedTitle','selectedStatus','editProgram','dashboard','programEditor','editorTitle','name','importStatus']
+  ['selectedTitle','selectedStatus','editProgram','deselectTraining','dashboard','programEditor','editorTitle','name','importStatus']
    .map(id => [id, {}])
  );
  elements.name.value = name;

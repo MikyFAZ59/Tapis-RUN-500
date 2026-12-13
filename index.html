@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v2.4</title>
+<title>Fractionné tapis v2.5</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -145,7 +145,6 @@ svg{width:100%;height:110px;display:block}
 .dashboard-grid .picker-heading{margin-bottom:10px}
 .dashboard-grid .picker-search{flex-basis:100%}
 .dashboard-grid .picker-footer{display:block}
-.free-start{width:100%;min-height:44px;font-size:14px}
 .dashboard-grid .picker-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
 #dashboard .picker-actions button,#dashboard .picker-actions .picker-import{min-width:0;min-height:40px;padding:6px 4px;font-size:13px;white-space:nowrap}
 .dashboard-grid #importStatus{display:block}
@@ -174,6 +173,16 @@ svg{width:100%;height:110px;display:block}
 .version{text-align:right;font-size:10px;color:var(--mut);margin:2px 3px 0}
 .home-status:empty{display:none}
 .home-status{margin:8px 0;color:var(--mut);font-size:14px}
+.countdown-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:20px}
+.countdown-overlay[hidden]{display:none}
+.countdown-card{background:var(--card);color:var(--ink);border-radius:16px;padding:24px;text-align:center;max-width:440px;width:100%}
+.countdown-card strong{display:block;font-size:clamp(72px,18vw,140px);line-height:1.1}
+.countdown-card p{margin:10px 0}
+.countdown-card button{margin-top:12px}
+.speed-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.speed-choices button{margin:0;min-height:96px;font-size:clamp(34px,7vw,56px);font-weight:800;line-height:1}
+.speed-choices small{display:block;margin-top:6px;font-size:14px;font-weight:600}
+.countdown-card [hidden]{display:none}
 .dashboard-settings{margin-top:12px}
 .dashboard-settings summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600}
 .dashboard-settings summary span{font-weight:400}
@@ -378,7 +387,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
     </div>
     <select id="trainingSelect" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="">Séance en cours</option></select>
     <div id="trainingList" class="training-grid" role="group" aria-label="Séances disponibles"></div>
-    <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><button id="startFree" class="free-start">▶ Séance libre · réglages sur le tapis</button><div class="picker-actions">
+    <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><button id="restoreDraft" hidden>Reprendre le brouillon</button><div class="picker-actions">
      <button id="editProgram" disabled>Modifier</button>
      <button id="renameTraining" disabled>Renommer</button>
      <label class="picker-import">Importer<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" aria-label="Importer une séance XML"></label>
@@ -388,7 +397,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
     <p id="exportStatus" role="status" aria-live="polite"></p>
    </section>
    <section class="dashboard-preview">
-    <div class="preview-heading"><h2 id="selectedTitle">Aucune séance sélectionnée</h2><span class="preview-badge" id="selectedStatus" hidden></span></div>
+    <div class="preview-heading"><h2 id="selectedTitle">Aucune séance sélectionnée</h2><span class="preview-badge" id="selectedStatus" hidden></span><button id="deselectTraining" hidden>Désélectionner</button></div>
     <div class="preview-card">
      <p class="preview-empty" id="previewEmpty">Sélectionnez une séance ou créez-en une pour afficher son profil.</p>
      <div id="previewContent" hidden>
@@ -405,7 +414,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
       </div>
      </div>
     </div>
-    <div class="preview-actions"><button class="go" id="start" disabled><strong>▶ &nbsp;Démarrer en auto</strong><small>Vitesse et pente pilotées</small></button><button id="startManual" disabled><strong>▶ &nbsp;Démarrer en manuel</strong><small>Réglages sur le tapis</small></button></div>
+    <div class="preview-actions"><button class="go" id="start" disabled><strong>▶ &nbsp;Démarrer en auto</strong><small>Vitesse et pente pilotées</small></button><button id="startManual"><strong>▶ &nbsp;Démarrer en manuel</strong><small id="manualHint">Séance libre · départ à 10 km/h</small></button></div>
     <p id="startStatus" class="home-status" role="status"></p>
     <p id="homeFullStatus" class="home-status" role="status"></p>
     <p id="classificationStatus" class="classification-status" role="status"></p>
@@ -421,7 +430,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">Version 2.4</p>
+  <p class="version">Version 2.5</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -439,6 +448,20 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
    <div class="editor-actions"><button class="go" id="save">Enregistrer la séance</button></div>
    <p class="editor-status" id="editorStatus" role="status" aria-live="polite"></p>
   </section>
+ </div>
+</div>
+<div id="freeCountdown" class="countdown-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="countdownTitle">
+ <div class="countdown-card">
+  <h2 id="countdownTitle">Allure de départ</h2>
+  <div id="speedChoices" class="speed-choices" role="group" aria-label="Allure de départ">
+   <button type="button" data-speed="4">4<small>km/h</small></button>
+   <button type="button" data-speed="6">6<small>km/h</small></button>
+   <button type="button" data-speed="8">8<small>km/h</small></button>
+   <button type="button" data-speed="10">10<small>km/h</small></button>
+  </div>
+  <strong id="countdownValue" aria-live="polite" hidden></strong>
+  <p id="countdownVoiceStatus" role="status"></p>
+  <button id="cancelCountdown">Annuler le démarrage</button>
  </div>
 </div>
 <div id="history" hidden>
@@ -536,6 +559,13 @@ const legacyDraft=load('prog',null);
 let pendingDraft=load('trainingDraft',null);
 if(!pendingDraft||!Array.isArray(pendingDraft.steps))pendingDraft=Array.isArray(legacyDraft)&&legacyDraft.length?{steps:legacyDraft,name:'Ma séance',selectedName:null}:null;
 const snapshot=()=>JSON.stringify([$('name').value,prog]);
+function draftNeedsRestore(){
+ if(!pendingDraft)return false;
+ const source=pendingDraft.selectedName&&Object.hasOwn(lib,pendingDraft.selectedName)?pendingDraft.selectedName:null;
+ const savedSnapshot=source?JSON.stringify([source,normalizeSteps(lib[source])]):JSON.stringify(['',[]]);
+ return JSON.stringify([pendingDraft.name||'',normalizeSteps(pendingDraft.steps)])!==savedSnapshot
+}
+function updateDraftControl(){$('restoreDraft').hidden=editing||!draftNeedsRestore()}
 function persistDraft(){
  const draft={steps:structuredClone(prog),name:$('name').value,selectedName};
  try{localStorage.setItem('trainingDraft',JSON.stringify(draft));pendingDraft=draft;draftStorageError=false;return true}
@@ -552,14 +582,17 @@ function persistLibrary(next){
  catch{$('importStatus').textContent='Impossible d’enregistrer les séances sur cet appareil.';return false}
 }
 function mayLeaveEditor(){
+ if(freeStarting)return false;
  if(editing&&snapshot()!==baseline)return confirm('Le programme contient des modifications non enregistrées. Les abandonner ?');
+ if(!editing&&draftNeedsRestore())return confirm('Un brouillon non enregistré est disponible. Le remplacer par cette séance ?');
  return true
 }
 function updateSelected(){
  $('selectedTitle').textContent=editing?$('name').value.trim()||'Nouvelle séance':'Aucune séance sélectionnée';
  $('selectedStatus').hidden=!editing;
  $('selectedStatus').textContent=editing&&selectedName&&snapshot()===baseline?'Enregistrée':'Non enregistrée';
- $('editProgram').disabled=!editing
+ $('editProgram').disabled=!editing;
+ $('deselectTraining').hidden=!editing
 }
 function setEditor(open){
  $('dashboard').hidden=open;$('programEditor').hidden=!open;
@@ -574,7 +607,7 @@ function setEditor(open){
 function beginEditor(steps,name,source){
  editing=true;selectedName=source;prog=normalizeSteps(steps);$('name').value=name;
  $('editorStatus').textContent='';$('importStatus').textContent='';
- baseline=snapshot();rows(false);saved();persistDraft()
+ baseline=snapshot();rows(false);saved();persistDraft();updateDraftControl()
 }
 function rows(saveDraft=true){
  $('rows').innerHTML='';
@@ -600,7 +633,9 @@ function sum(saveDraft=true){
  $('programTime').textContent=mmss(T);
  $('programDistance').textContent=(D/1000).toFixed(2)+' km';
  $('programElevation').textContent=`D+ ${Math.round(U)} m`;
- $('start').disabled=$('startManual').disabled=!editing||T===0;
+ $('start').disabled=!editing||T===0;
+ $('startManual').disabled=editing&&T===0;
+ $('manualHint').textContent=editing?'Réglages sur le tapis':'Séance libre · choix de l’allure de départ';
  $('startStatus').textContent='';
  const unclassified=prog.filter(p=>!stepType(p)).length;
  $('classificationStatus').textContent=unclassified?`Choisissez le type de ${unclassified} étape${unclassified>1?'s':''} avant de démarrer.`:'';
@@ -663,6 +698,22 @@ $('newTraining').onclick=()=>{
 };
 $('editProgram').onclick=()=>{if(editing)setEditor(true)};
 $('editorBack').onclick=()=>setEditor(false);
+$('deselectTraining').onclick=()=>{
+ if(freeStarting)return;
+ if(editing&&snapshot()!==baseline&&!persistDraft())return;
+ editing=false;selectedName=null;prog=[];$('name').value='';
+ setEditor(false);rows(false);saved();updateDraftControl();
+ $('importStatus').textContent=draftNeedsRestore()?'Brouillon conservé sur cet appareil.':''
+};
+$('restoreDraft').onclick=()=>{
+ if(!pendingDraft||editing||freeStarting)return;
+ const draft=structuredClone(pendingDraft);
+ const source=draft.selectedName&&Object.hasOwn(lib,draft.selectedName)?draft.selectedName:null;
+ const savedSnapshot=source?JSON.stringify([source,normalizeSteps(lib[source])]):JSON.stringify(['',[]]);
+ beginEditor(draft.steps,draft.name||'',source);
+ baseline=savedSnapshot;updateSelected();updateDraftControl();
+ if(!draftStorageError)$('importStatus').textContent='Brouillon non enregistré restauré.'
+};
 $('renameTraining').onclick=()=>{
  if(!selectedName)return;
  setEditor(true);
@@ -998,7 +1049,7 @@ function startSession(autoControl){
  lap();point();buildRunPlot();view('run');wake();if($('voiceEnabled').checked)speakSegment(q[0],'Début');timer=setInterval(tick,250);draw()
 }
 $('start').onclick=()=>startSession(true);
-$('startManual').onclick=()=>startSession(false);
+$('startManual').onclick=()=>editing?startSession(false):startFreeSession();
 function freeControlCommand(target,bytes){
  return new Promise((resolve,reject)=>{
   let timeout,acknowledged=false,written=false,settled=false;
@@ -1016,34 +1067,101 @@ function freeControlCommand(target,bytes){
   };
   target.addEventListener('characteristicvaluechanged',response);
   timeout=setTimeout(()=>finish(Error('Réponse du tapis non reçue')),5000);
+  if(document.hidden){finish(Error('Application en arrière-plan'));return}
   if(cp!==target||!treadmillDevice?.gatt.connected){finish(Error('Tapis déconnecté'));return}
   try{
    target.writeValueWithResponse(new Uint8Array(bytes)).then(()=>{written=true;if(acknowledged)finish()},finish)
   }catch(error){finish(error)}
  })
 }
-$('startFree').onclick=async()=>{
+function freeChooseSpeed(){
+ return new Promise(resolve=>{
+  let finished=false;
+  const buttons=[...$('speedChoices').querySelectorAll('button')];
+  const finish=speed=>{
+   if(finished)return;
+   finished=true;document.removeEventListener('visibilitychange',visibilityChanged);window.removeEventListener('pagehide',pageHidden);
+   buttons.forEach(button=>button.onclick=null);$('cancelCountdown').onclick=null;
+   resolve(speed)
+  };
+  const pageHidden=()=>{$('startStatus').textContent='Application en arrière-plan : démarrage annulé.';finish(null)};
+  const visibilityChanged=()=>{if(document.hidden)pageHidden()};
+  document.addEventListener('visibilitychange',visibilityChanged);window.addEventListener('pagehide',pageHidden);
+  $('countdownTitle').textContent='Allure de départ';
+  $('speedChoices').hidden=false;$('countdownValue').hidden=true;$('countdownVoiceStatus').textContent='';
+  $('cancelCountdown').disabled=false;
+  buttons.forEach(button=>button.onclick=()=>finish(+button.dataset.speed));
+  $('cancelCountdown').onclick=()=>{$('startStatus').textContent='Démarrage annulé.';finish(null)};
+  $('freeCountdown').hidden=false;buttons[0].focus();
+  if(document.hidden)pageHidden()
+ })
+}
+function freeStartCountdown(target,speed){
+ return new Promise(resolve=>{
+  let remaining=5,timerId=null,finished=false;
+  const finish=proceed=>{
+   if(finished)return;
+   finished=true;clearTimeout(timerId);document.removeEventListener('visibilitychange',visibilityChanged);window.removeEventListener('pagehide',pageHidden);
+   $('cancelCountdown').onclick=null;$('cancelCountdown').disabled=true;
+   if(!proceed&&'speechSynthesis'in window)speechSynthesis.cancel();
+   resolve(proceed)
+  };
+  const pageHidden=()=>{$('startStatus').textContent='Application en arrière-plan : démarrage annulé.';finish(false)};
+  const visibilityChanged=()=>{if(document.hidden)pageHidden()};
+  const announce=()=>{
+   $('countdownValue').textContent=String(remaining);
+   if(!$('voiceEnabled').checked){$('countdownVoiceStatus').textContent='Annonces vocales désactivées.';return}
+   if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){
+    $('countdownVoiceStatus').textContent='Compte à rebours vocal indisponible sur ce navigateur.';return
+   }
+   try{
+    speechSynthesis.cancel();speechSynthesis.resume();
+    const utterance=new SpeechSynthesisUtterance(String(remaining));utterance.lang='fr-FR';
+    utterance.onerror=()=>{$('countdownVoiceStatus').textContent='Compte à rebours vocal indisponible.'};
+    speechSynthesis.speak(utterance)
+   }catch(error){$('countdownVoiceStatus').textContent='Compte à rebours vocal indisponible.'}
+  };
+  const next=()=>{
+   if(cp!==target||!treadmillDevice?.gatt.connected){$('startStatus').textContent='Tapis déconnecté : démarrage annulé.';finish(false);return}
+   announce();
+   if(remaining===0){finish(true);return}
+   remaining--;timerId=setTimeout(next,1000)
+  };
+  document.addEventListener('visibilitychange',visibilityChanged);window.addEventListener('pagehide',pageHidden);
+  $('countdownTitle').textContent=`Démarrage du tapis à ${speed} km/h`;
+  $('speedChoices').hidden=true;$('countdownValue').hidden=false;
+  $('countdownVoiceStatus').textContent='';$('cancelCountdown').disabled=false;
+  $('cancelCountdown').onclick=()=>{$('startStatus').textContent='Démarrage annulé.';finish(false)};
+  $('freeCountdown').hidden=false;$('cancelCountdown').focus();
+  if(document.hidden)pageHidden();else next()
+ })
+}
+async function startFreeSession(){
  if(freeStarting||S)return;
  if(pendingHistoryResult){result=pendingHistoryResult;resultFromHistory=false;showEnd();$('historySaveStatus').textContent='Enregistrez d’abord la séance précédente dans l’historique.';return}
  if(!treadmillData||!treadmillDevice?.gatt.connected||!cp){
-  $('importStatus').textContent='Connectez un tapis acceptant les commandes Bluetooth pour démarrer la séance libre.';return
+  $('startStatus').textContent='Connectez un tapis acceptant les commandes Bluetooth pour démarrer la séance libre.';return
  }
- freeStarting=true;$('startFree').disabled=true;$('importStatus').textContent='Démarrage du tapis à 5 km/h…';
+ freeStarting=true;$('startManual').disabled=true;$('startStatus').textContent='';
  const target=cp;
  try{
+  const speed=await freeChooseSpeed();
+  if(speed===null)return;
+  if(!await freeStartCountdown(target,speed))return;
   await Q;
+  const command=Math.round(speed*100);
   await freeControlCommand(target,[0]);
-  await freeControlCommand(target,[2,0xf4,0x01]);
+  await freeControlCommand(target,[2,command&255,command>>8]);
   await freeControlCommand(target,[7]);
-  $('importStatus').textContent='';$('startStatus').textContent='';$('runControlStatus').textContent='';$('endControlStatus').textContent='';
+  $('startStatus').textContent='';$('runControlStatus').textContent='';$('endControlStatus').textContent='';
   $('nextStep').hidden=true;$('skip').hidden=true;$('runLegend').hidden=true;$('freeLegend').hidden=false;
   const now=Date.now();
   S={free:true,autoControl:false,T:0,D:0,U:0,last:now,t0:now,clock:now,paused:false,pts:[],laps:[{start:now,from:0,T:0,D:0,type:'effort'}],missingSpeed:0,missingIncline:0,name:'Séance libre'};
   point();view('run');wake();timer=setInterval(tick,250);draw()
  }catch(error){
-  $('importStatus').textContent=`Démarrage impossible : ${error.message}. Vérifiez le tapis et arrêtez-le manuellement si nécessaire.`;
- }finally{freeStarting=false;$('startFree').disabled=false}
-};
+  $('startStatus').textContent=`Démarrage impossible : ${error.message}. Vérifiez le tapis et arrêtez-le manuellement si nécessaire.`;
+ }finally{$('freeCountdown').hidden=true;freeStarting=false;$('startManual').disabled=editing&&!prog.some(p=>sec(p.d)>0)}
+}
 function lap(){send();S.laps.push({start:S.clock,from:S.pts.length,T:0,D:0,type:stepType(S.q[S.k])})}
 function point(){
  if(S.free){
@@ -1296,7 +1414,7 @@ function drawPreviewPlot(){
  $('previewContent').hidden=!hasPreview;$('previewEmpty').hidden=hasPreview;
  if(!hasPreview){
   $('previewPlot').innerHTML='';
-  $('previewEmpty').textContent=editing?'Ajoutez une étape avec une durée pour afficher son profil.':'Sélectionnez une séance ou créez-en une pour afficher son profil.';
+  $('previewEmpty').textContent=editing?'Ajoutez une étape avec une durée pour afficher son profil.':'Sans séance sélectionnée, démarrez en manuel pour une séance libre (allure de départ au choix).';
   return
  }
  const total=steps.reduce((n,p)=>n+p.t,0),pts=[],gradeSegments=[];
@@ -1366,17 +1484,7 @@ function tcx(r){
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tcx(result)],{type:'application/xml'}));
  a.download='tapis-'+new Date(result.t0).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.tcx';a.click();$('msg').textContent='Fichier enregistré dans les téléchargements.'};
 rows();saved();
-if(pendingDraft){
- const source=pendingDraft.selectedName&&Object.hasOwn(lib,pendingDraft.selectedName)?pendingDraft.selectedName:null;
- const savedSnapshot=source?JSON.stringify([source,normalizeSteps(lib[source])]):null;
- if(JSON.stringify([pendingDraft.name||'',normalizeSteps(pendingDraft.steps)])!==savedSnapshot){
-  const draft=structuredClone(pendingDraft);
-  beginEditor(draft.steps,draft.name||'',source);
-  baseline=savedSnapshot||JSON.stringify(['',[]]);
-  updateSelected();
-  if(!draftStorageError)$('importStatus').textContent='Brouillon non enregistré restauré automatiquement.'
- }
-}
+updateDraftControl();
 startAutomaticTreadmill();
 if(!('speechSynthesis'in window)){$('voiceEnabled').checked=false;$('voiceEnabled').disabled=true;$('voiceStatus').textContent='Synthèse vocale non disponible sur ce navigateur.'}
 function updateSettingsSummary(){
