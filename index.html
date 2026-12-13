@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v2.10</title>
+<title>Fractionné tapis v2.11</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -85,16 +85,11 @@ svg{width:100%;height:110px;display:block}
 .result-metrics .metric span{color:#b8cbd2;font-size:clamp(13px,1.3vw,17px)}
 .result-metrics .metric strong{font-size:clamp(24px,3vw,38px);white-space:normal}
 .result-chart h3{margin:12px 0 4px;font-size:18px}
-.preview-card{background:var(--card);color:var(--ink);border-radius:12px;padding:14px;--plot-speed:#00698e;--plot-elevation:#596f00;--plot-grade:#36742e;--plot-heart:#bd2543;--plot-grid:var(--line);--plot-axis:var(--mut);--plot-text:var(--ink)}
-@media(prefers-color-scheme:dark){:root[data-theme=auto] .preview-card{--plot-speed:#1db8e8;--plot-elevation:#b4e540;--plot-grade:#93b94a;--plot-heart:#f33f60}}
-:root[data-theme=dark] .preview-card{--plot-speed:#1db8e8;--plot-elevation:#b4e540;--plot-grade:#93b94a;--plot-heart:#f33f60}
+.preview-card{background:var(--card);color:var(--ink);border-radius:12px;padding:14px;--plot-speed:#00698e;--plot-elevation:#596f00;--plot-grade:#7c3aed;--plot-heart:#bd2543;--plot-grid:var(--line);--plot-axis:var(--mut);--plot-text:var(--ink)}
+@media(prefers-color-scheme:dark){:root[data-theme=auto] .preview-card{--plot-speed:#1db8e8;--plot-elevation:#b4e540;--plot-grade:#c084fc;--plot-heart:#f33f60}}
+:root[data-theme=dark] .preview-card{--plot-speed:#1db8e8;--plot-elevation:#b4e540;--plot-grade:#c084fc;--plot-heart:#f33f60}
 .preview-empty{margin:0;padding:24px;text-align:center;color:var(--mut)}
 .preview-card svg{height:auto;max-height:none;aspect-ratio:1000/390}
-.preview-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:20px;color:var(--mut);font-size:14px}
-.preview-legend span{display:flex;align-items:center;gap:7px}
-.preview-legend i{width:20px;height:4px;background:var(--plot-speed);display:inline-block}
-.preview-legend .elevation-key{background:var(--plot-elevation)}
-.preview-legend .grade-key{height:12px;background:var(--plot-grade)}
 .preview-options{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:12px;color:var(--mut)}
 .preview-options label{display:flex;align-items:center;gap:7px;color:inherit}
 .preview-options input{width:auto;min-height:0}
@@ -113,7 +108,7 @@ svg{width:100%;height:110px;display:block}
 .picker-search{flex:1 1 220px;min-width:0;position:relative}
 .picker-search input{width:100%;padding-left:42px}
 .picker-search:before{content:"⌕";position:absolute;left:14px;top:7px;font-size:24px;color:var(--mut)}
-.picker-import{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--ink);font-size:15px;font-weight:650;white-space:nowrap;cursor:pointer}
+.picker-import{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:15px;font-weight:650;white-space:nowrap;cursor:pointer}
 .picker-import:hover{border-color:var(--speed);background:color-mix(in srgb,var(--speed) 8%,var(--card))}
 .picker-import input{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0;overflow:hidden}
 .picker-import:focus-within{outline:2px solid var(--speed);outline-offset:2px}
@@ -445,7 +440,6 @@ body.history-detail #history{color:var(--ink)}
        <div class="metric"><span>Dénivelé cumulé</span><strong id="programElevation"></strong></div>
       </div>
       <div id="previewPlot"></div>
-      <div class="preview-legend"><span><i></i>Vitesse (km/h)</span><span id="previewElevationLegend"><i class="elevation-key"></i>Dénivelé cumulé (m)</span><span id="previewGradeLegend"><i class="grade-key"></i>Pente programmée (%)</span></div>
       <div class="preview-options">
        <label><input id="previewElevation" type="checkbox" checked> Dénivelé cumulé</label>
        <label><input id="previewGrade" type="checkbox" checked> Pente programmée en barres</label>
@@ -470,7 +464,7 @@ body.history-detail #history{color:var(--ink)}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">Version 2.10</p>
+  <p class="version">Version 2.11</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -1506,12 +1500,12 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
  const maxSpeed=Math.max(5,Math.ceil(Math.max(0,...pts.map(p=>p.speed))/5)*5);
  const maxElevation=Math.max(5,Math.ceil(Math.max(0,...pts.map(p=>p.elevation))/5)*5);
  const maxGrade=Math.max(2,Math.ceil(Math.max(0,...gradeSegments.map(p=>p.grade))/2)*2);
- const minHeartRate=target==='resultPlot'&&hasHeartRate?Math.min(...heartPoints.map(p=>p.heartRate)):freePlot?Math.min(60,...heartPoints.map(p=>Math.floor(p.heartRate/10)*10)):0;
- const maxHeartRate=Math.max(freePlot?180:100,minHeartRate+20,Math.ceil(Math.max(0,...heartPoints.map(p=>p.heartRate))/20)*20);
+ const minHeartRate=80;
+ const maxHeartRate=Math.max(minHeartRate+20,Math.max(0,...heartPoints.map(p=>p.heartRate))+20);
  const x=t=>left+Math.min(total,Math.max(0,t))/total*w;
  const ySpeed=v=>top+h-(v/maxSpeed)*h,yElevation=v=>top+h-(v/maxElevation)*h;
  const yGrade=v=>top+h-(v/maxGrade)*h;
- const yHeartRate=v=>top+h-((v-minHeartRate)/(maxHeartRate-minHeartRate))*h;
+ const yHeartRate=v=>top+h-((Math.max(minHeartRate,Math.min(maxHeartRate,v))-minHeartRate)/(maxHeartRate-minHeartRate))*h;
  const linePath=(key,y)=>{let drawing=false;return pts.map(p=>{if(p[key]===null){drawing=false;return ''}const part=`${drawing?'L':'M'}${x(p.t).toFixed(1)} ${y(p[key]).toFixed(1)}`;drawing=true;return part}).join(' ')};
  const speedPath=linePath('speed',ySpeed);
  const elevationPath=showElevation?linePath('elevation',yElevation):'';
@@ -1535,9 +1529,6 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
  }).join('');
  if(target==='resultPlot'){
   $('heartPlotStatus').textContent=showHeartRate&&!hasHeartRate?'Aucune donnée de fréquence cardiaque enregistrée pour cette séance.':''
- }else if(target==='previewPlot'){
-  $('previewElevationLegend').hidden=!showElevation;
-  $('previewGradeLegend').hidden=!showGrade
  }
  $(target).innerHTML=`<svg viewBox="0 0 ${viewWidth} ${viewHeight}" role="img" aria-label="Graphique de la vitesse${showElevation?', du dénivelé cumulé':''}${showGrade?', de la pente programmée':''}${showHeartRate?' et de la fréquence cardiaque':''} en fonction du temps">
   ${grid}

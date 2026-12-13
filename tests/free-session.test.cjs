@@ -266,7 +266,7 @@ test('a timed-out speed change blocks retries until the treadmill reconnects', a
  assert.match(h.elements.get('startStatus').textContent, /reconnectez/);
 });
 
-test('free-session chart uses a taller plot and includes heart rates below 60 and above 180', () => {
+test('free-session chart uses a taller plot and a fixed 80 bpm minimum with 20 bpm headroom', () => {
  const elements = new Map();
  const context = vm.createContext({
   $:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)},
@@ -281,11 +281,11 @@ test('free-session chart uses a taller plot and includes heart rates below 60 an
  let svg=chart([100,120]);
  assert.match(svg, /viewBox="0 0 1070 600"/);
  let labels=[...svg.matchAll(/fill="var\(--plot-heart\)">(\d+)<\/text>/g)].map(match=>Number(match[1]));
- assert.deepEqual(labels, [60,90,120,150,180]);
+ assert.deepEqual(labels, [80,95,110,125,140]);
  svg=chart([52,190]);
  labels=[...svg.matchAll(/fill="var\(--plot-heart\)">(\d+)<\/text>/g)].map(match=>Number(match[1]));
- assert.equal(labels[0], 50);
- assert.equal(labels.at(-1), 200);
+ assert.equal(labels[0], 80);
+ assert.equal(labels.at(-1), 210);
  context.window.matchMedia=()=>({matches:true});
  elements.get('runPlot').getBoundingClientRect=()=>({width:800,height:640});
  assert.match(chart([100,120]), /viewBox="0 0 1070 856"/);
@@ -294,7 +294,7 @@ test('free-session chart uses a taller plot and includes heart rates below 60 an
  assert.match(elements.get('runPlot').innerHTML, />1:03:00<\/text>/);
 });
 
-test('session summary starts the heart-rate scale at the lowest valid unpaused reading', () => {
+test('session summary uses the same fixed heart-rate scale as the live graph', () => {
  const elements = new Map();
  const context = vm.createContext({
   $:id=>{if(!elements.has(id))elements.set(id,{});return elements.get(id)},
@@ -309,15 +309,15 @@ test('session summary starts the heart-rate scale at the lowest valid unpaused r
  };
  let svg=chart([{hr:145},{hr:91},{hr:75,paused:true},{hr:0},{hr:NaN}]);
  let labels=[...svg.matchAll(/fill="var\(--plot-heart\)">(\d+)<\/text>/g)].map(match=>Number(match[1]));
- assert.equal(labels[0],91);
- assert.ok(labels.at(-1)>=145);
+ assert.equal(labels[0],80);
+ assert.equal(labels.at(-1),165);
  assert.match(svg,/viewBox="0 0 1070 480"/);
  assert.equal(elements.get('heartPlotStatus').textContent,'');
 
  svg=chart([{hr:140}]);
  labels=[...svg.matchAll(/fill="var\(--plot-heart\)">(\d+)<\/text>/g)].map(match=>Number(match[1]));
- assert.equal(labels[0],140);
- assert.ok(labels.at(-1)>140);
+ assert.equal(labels[0],80);
+ assert.equal(labels.at(-1),160);
  assert.doesNotMatch(svg,/NaN|Infinity/);
 
  svg=chart([{hr:null},{hr:0}]);
@@ -326,6 +326,13 @@ test('session summary starts the heart-rate scale at the lowest valid unpaused r
  svg=chart([{hr:140}],false);
  assert.doesNotMatch(svg,/FC \(bpm\)/);
  assert.equal(elements.get('heartPlotStatus').textContent,'');
+});
+
+test('dashboard preview removes its duplicate legend and distinguishes grade from elevation', () => {
+ assert.doesNotMatch(html, /class="preview-legend"/);
+ assert.match(html, /\.picker-import\{[^}]*border:1px solid var\(--line\)/);
+ assert.match(html, /--plot-elevation:#596f00;--plot-grade:#7c3aed/);
+ assert.match(html, /--plot-elevation:#b4e540;--plot-grade:#c084fc/);
 });
 
 test('programmed sessions without a treadmill use simulation in either mode', () => {
