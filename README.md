@@ -19,7 +19,7 @@ Sur l'accueil, la pastille de chaque appareil est verte lorsqu'il est connecté 
 
 Sur l'accueil, **Plein écran** agrandit l'application dans les navigateurs compatibles ; l'application installée demande déjà ce mode au lancement. Choisissez **Démarrer en auto** pour envoyer au tapis les réglages de vitesse et de pente à chaque étape et une commande d'arrêt en fin de séance. Ce mode nécessite un tapis connecté acceptant les commandes. Avec **Démarrer en manuel**, réglez et arrêtez le tapis vous-même ; les mesures reçues restent disponibles.
 
-**Séance libre** démarre sans programme ni durée cible lorsque le tapis connecté transmet sa vitesse. Réglez et arrêtez le tapis vous-même : aucune commande ne lui est envoyée. L'application enregistre le temps, la distance calculée à partir de la vitesse reçue, le dénivelé calculé à partir de la pente reçue et, si connecté, le cardio. En cas d'interruption des mesures, le chronomètre continue et un avertissement signale que la distance ou le dénivelé est incomplet ; l'allure moyenne est masquée si la vitesse a manqué. La séance est enregistrée dans l'historique et peut être exportée en TCX.
+**Séance libre** démarre sans programme ni durée cible : un tapis connecté acceptant les commandes Bluetooth est lancé à 5 km/h, puis vous réglez sa vitesse et sa pente directement sur le tapis. L'application ne modifie plus ces réglages et vous arrêtez le tapis vous-même. Le graphique se construit à partir des mesures reçues. L'application enregistre le temps, la distance calculée à partir de la vitesse reçue, le dénivelé calculé à partir de la pente reçue et, si connecté, le cardio. En cas d'interruption des mesures, le chronomètre continue et un avertissement signale que la distance ou le dénivelé est incomplet ; l'allure moyenne est masquée si la vitesse a manqué. La séance est enregistrée dans l'historique et peut être exportée en TCX.
 
 ## Export et import des séances
 
@@ -47,4 +47,4 @@ Seule la dernière séance de l'ancienne version peut être récupérée : les t
 
 ## Versions
 
-La version actuelle est la 2.3. La [version 1.16](./index.v1.16.html) reste accessible dans le navigateur ; l’application installée ouvre la version actuelle.
+La version actuelle est la 2.4. La [version 1.16](./index.v1.16.html) reste accessible dans le navigateur ; l’application installée ouvre la version actuelle.

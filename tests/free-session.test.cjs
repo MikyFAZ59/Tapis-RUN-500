@@ -8,6 +8,84 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const measurement = html.slice(html.indexOf('function freeMeasurement('), html.indexOf('function treadmillDisconnected('));
 const tick = html.slice(html.indexOf('function tick(){'), html.indexOf('function advance(){'));
 const tcx = html.slice(html.indexOf('function tcx('), html.indexOf("$('dl').onclick="));
+const startFree = html.slice(html.indexOf('function freeControlCommand('), html.indexOf('function lap(){'));
+
+function startHarness({connected = true, writable = true, rejectOpcode = null, failWrite = null, noReply = null} = {}) {
+ const elements = new Map(), writes = [], listeners = new Set(), timeouts = new Map();
+ let nextTimeout = 0;
+ const control = {
+  addEventListener(name, fn) { listeners.add(fn); },
+  removeEventListener(name, fn) { listeners.delete(fn); },
+  async writeValueWithResponse(value) {
+   const bytes = Array.from(value);
+   writes.push(bytes);
+   const reply = new DataView(new Uint8Array([0x80, bytes[0], bytes[0] === rejectOpcode ? 4 : 1]).buffer);
+   if (bytes[0] !== noReply) for (const listener of listeners) listener({target:{value:reply}});
+   if (bytes[0] === failWrite) throw Error('Écriture Bluetooth impossible');
+  }
+ };
+ const context = vm.createContext({
+  $: id => {
+   if (!elements.has(id)) elements.set(id, {textContent:'', disabled:false, hidden:false});
+   return elements.get(id);
+  },
+  cp:writable ? control : null, treadmillData:connected ? {} : null,
+  treadmillDevice:{gatt:{connected}}, Q:Promise.resolve(), freeStarting:false,
+  S:null, pendingHistoryResult:null, Date, Uint8Array,
+  setTimeout(fn) { const id = ++nextTimeout; timeouts.set(id, fn); return id; },
+  clearTimeout(id) { timeouts.delete(id); },
+  setInterval() { return 1; }, point() {}, view() {}, wake() {}, draw() {}
+ });
+ vm.runInContext(startFree, context);
+ return {context, elements, writes, timeouts, click:() => elements.get('startFree').onclick()};
+}
+
+test('starts a stopped treadmill at 5 km/h without requiring a speed reading', async () => {
+ const h = startHarness();
+ await h.click();
+ assert.deepEqual(h.writes, [[0], [2, 244, 1], [7]]);
+ assert.equal(h.context.S.free, true);
+ assert.equal(h.context.S.autoControl, false);
+ assert.equal(h.elements.get('skip').hidden, true);
+ assert.equal(h.elements.get('freeLegend').hidden, false);
+});
+
+test('shows an error beside the free-session button when the treadmill cannot be controlled', async () => {
+ for (const options of [{connected:false}, {writable:false}]) {
+  const h = startHarness(options);
+  await h.click();
+  assert.match(h.elements.get('importStatus').textContent, /Connectez un tapis/);
+  assert.equal(h.context.S, null);
+  assert.deepEqual(h.writes, []);
+ }
+});
+
+test('does not start the belt if the target speed is rejected', async () => {
+ const h = startHarness({rejectOpcode:2});
+ await h.click();
+ assert.deepEqual(h.writes, [[0], [2, 244, 1]]);
+ assert.equal(h.context.S, null);
+ assert.match(h.elements.get('importStatus').textContent, /refusée.*arrêtez-le manuellement/);
+ assert.equal(h.elements.get('startFree').disabled, false);
+});
+
+test('requires both a successful write and a matching response', async () => {
+ const h = startHarness({failWrite:2});
+ await h.click();
+ assert.deepEqual(h.writes, [[0], [2, 244, 1]]);
+ assert.equal(h.context.S, null);
+ assert.match(h.elements.get('importStatus').textContent, /Écriture Bluetooth impossible/);
+});
+
+test('reports an unanswered start command without recording a false start', async () => {
+ const h = startHarness({noReply:7});
+ const pending = h.click();
+ while (h.writes.length < 3) await new Promise(resolve => setImmediate(resolve));
+ for (const timeout of h.timeouts.values()) timeout();
+ await pending;
+ assert.equal(h.context.S, null);
+ assert.match(h.elements.get('importStatus').textContent, /Réponse du tapis non reçue.*arrêtez-le manuellement/);
+});
 
 function harness() {
  let now = 100000;

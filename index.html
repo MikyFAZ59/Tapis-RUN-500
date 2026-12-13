@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v2.3</title>
+<title>Fractionné tapis v2.4</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -421,7 +421,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">Version 2.3</p>
+  <p class="version">Version 2.4</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -753,6 +753,7 @@ $('xmlFile').onchange=async e=>{
 let cp=null,M=null,Q=Promise.resolve();
 let treadmillDevice=null,treadmillData=null,treadmillRetry=null,treadmillRetryAction=null,treadmillBusy=false,treadmillStorageWarning='';
 let hrDevice=null,hrBpm=null,hrAt=0;
+let freeStarting=false;
 function connectionStatus(statusId,indicatorId,label,text,connected){
  $(statusId).textContent=text;
  const indicator=$(indicatorId);
@@ -975,6 +976,7 @@ function updateRunCursor(total,left=75,width=850){
  $('runCursor').setAttribute('x1',x);$('runCursor').setAttribute('x2',x);
 }
 function startSession(autoControl){
+ if(freeStarting)return;
  if(pendingHistoryResult){result=pendingHistoryResult;resultFromHistory=false;showEnd();$('historySaveStatus').textContent='Enregistrez d’abord la séance précédente dans l’historique.';return}
  const unclassified=prog.findIndex(p=>!stepType(p));
  if(unclassified!==-1){
@@ -997,16 +999,50 @@ function startSession(autoControl){
 }
 $('start').onclick=()=>startSession(true);
 $('startManual').onclick=()=>startSession(false);
-$('startFree').onclick=()=>{
+function freeControlCommand(target,bytes){
+ return new Promise((resolve,reject)=>{
+  let timeout,acknowledged=false,written=false,settled=false;
+  const finish=error=>{
+   if(settled)return;
+   settled=true;
+   clearTimeout(timeout);target.removeEventListener('characteristicvaluechanged',response);
+   if(error)reject(error);else resolve()
+  };
+  const response=event=>{
+   const value=event.target.value;
+   if(value.byteLength<3||value.getUint8(0)!==0x80||value.getUint8(1)!==bytes[0])return;
+   if(value.getUint8(2)!==1){finish(Error('Commande refusée par le tapis'));return}
+   acknowledged=true;if(written)finish()
+  };
+  target.addEventListener('characteristicvaluechanged',response);
+  timeout=setTimeout(()=>finish(Error('Réponse du tapis non reçue')),5000);
+  if(cp!==target||!treadmillDevice?.gatt.connected){finish(Error('Tapis déconnecté'));return}
+  try{
+   target.writeValueWithResponse(new Uint8Array(bytes)).then(()=>{written=true;if(acknowledged)finish()},finish)
+  }catch(error){finish(error)}
+ })
+}
+$('startFree').onclick=async()=>{
+ if(freeStarting||S)return;
  if(pendingHistoryResult){result=pendingHistoryResult;resultFromHistory=false;showEnd();$('historySaveStatus').textContent='Enregistrez d’abord la séance précédente dans l’historique.';return}
- if(!treadmillData||!treadmillDevice?.gatt.connected||freeMeasurement(M,Date.now()).speed===null){
-  $('startStatus').textContent='Connectez le tapis et attendez la réception de sa vitesse pour démarrer une séance libre.';return
+ if(!treadmillData||!treadmillDevice?.gatt.connected||!cp){
+  $('importStatus').textContent='Connectez un tapis acceptant les commandes Bluetooth pour démarrer la séance libre.';return
  }
- $('startStatus').textContent='';$('runControlStatus').textContent='';$('endControlStatus').textContent='';
- $('nextStep').hidden=true;$('skip').hidden=true;$('runLegend').hidden=true;$('freeLegend').hidden=false;
- const now=Date.now();
- S={free:true,autoControl:false,T:0,D:0,U:0,last:now,t0:now,clock:now,paused:false,pts:[],laps:[{start:now,from:0,T:0,D:0,type:'effort'}],missingSpeed:0,missingIncline:0,name:'Séance libre'};
- point();view('run');wake();timer=setInterval(tick,250);draw()
+ freeStarting=true;$('startFree').disabled=true;$('importStatus').textContent='Démarrage du tapis à 5 km/h…';
+ const target=cp;
+ try{
+  await Q;
+  await freeControlCommand(target,[0]);
+  await freeControlCommand(target,[2,0xf4,0x01]);
+  await freeControlCommand(target,[7]);
+  $('importStatus').textContent='';$('startStatus').textContent='';$('runControlStatus').textContent='';$('endControlStatus').textContent='';
+  $('nextStep').hidden=true;$('skip').hidden=true;$('runLegend').hidden=true;$('freeLegend').hidden=false;
+  const now=Date.now();
+  S={free:true,autoControl:false,T:0,D:0,U:0,last:now,t0:now,clock:now,paused:false,pts:[],laps:[{start:now,from:0,T:0,D:0,type:'effort'}],missingSpeed:0,missingIncline:0,name:'Séance libre'};
+  point();view('run');wake();timer=setInterval(tick,250);draw()
+ }catch(error){
+  $('importStatus').textContent=`Démarrage impossible : ${error.message}. Vérifiez le tapis et arrêtez-le manuellement si nécessaire.`;
+ }finally{freeStarting=false;$('startFree').disabled=false}
 };
 function lap(){send();S.laps.push({start:S.clock,from:S.pts.length,T:0,D:0,type:stepType(S.q[S.k])})}
 function point(){
