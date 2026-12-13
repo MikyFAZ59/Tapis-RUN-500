@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v2.2</title>
+<title>Fractionné tapis v2.3</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -63,6 +63,8 @@ svg{width:100%;height:110px;display:block}
 .next-step-value strong{font-size:clamp(22px,2.7vw,36px);line-height:1.1;font-variant-numeric:tabular-nums}
 .run-actions{grid-area:actions;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-self:center}
 .app-fullscreen .run-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.free-running .run-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.app-fullscreen.free-running .run-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 .run-actions button{width:100%;height:64px;min-width:0;padding:8px;font-size:clamp(14px,1.5vw,19px)}
 .run-actions #stop{font-size:clamp(13px,1.25vw,17px)}
 #fullStatus:not(:empty),#runControlStatus:not(:empty){grid-column:1/-1;text-align:center}
@@ -143,6 +145,7 @@ svg{width:100%;height:110px;display:block}
 .dashboard-grid .picker-heading{margin-bottom:10px}
 .dashboard-grid .picker-search{flex-basis:100%}
 .dashboard-grid .picker-footer{display:block}
+.free-start{width:100%;min-height:44px;font-size:14px}
 .dashboard-grid .picker-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
 #dashboard .picker-actions button,#dashboard .picker-actions .picker-import{min-width:0;min-height:40px;padding:6px 4px;font-size:13px;white-space:nowrap}
 .dashboard-grid #importStatus{display:block}
@@ -289,6 +292,7 @@ body.running,body.ending{--bg:#081424;--card:#101e32;--ink:#e7eefb;--mut:#b5c8e7
 body.running{--play:#fff}
 body.running main{max-width:1240px}
 body.running section{background:var(--card)}
+body.running .run-plot-card{--plot-speed:#1db8e8;--plot-elevation:#b4e540;--plot-heart:#f33f60;--plot-grid:#344965;--plot-axis:#b8cbd2;--plot-text:#d4e0e4}
 .run-timer h2{color:var(--ink);font-size:clamp(20px,2.4vw,32px)}
 .run-timer .big{color:#b4e540;font-size:clamp(58px,9vw,100px)}
 .run-plot-card h2{font-size:clamp(20px,2.3vw,30px)}
@@ -332,6 +336,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
  body.running main{width:100%;max-width:none;height:100dvh;padding:12px;display:flex;flex-direction:column}
  body.running h1{display:none}
  body.running #run{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.68fr) minmax(0,1.32fr);grid-template-rows:repeat(3,minmax(0,1fr)) auto auto;grid-template-areas:"timer plot" "current plot" "next plot" "metrics metrics" "actions actions";gap:10px}
+ body.running.free-running #run{grid-template-rows:repeat(2,minmax(0,1fr)) auto auto;grid-template-areas:"timer plot" "current plot" "metrics metrics" "actions actions"}
  body.running #run>section{margin:0;min-height:0;padding:clamp(10px,1.5vh,20px)}
  body.running #run .run-timer{grid-area:timer;display:flex;flex-direction:column;justify-content:center}
  body.running #run .run-plot-card{grid-area:plot;display:flex;flex-direction:column;justify-content:center}
@@ -373,7 +378,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
     </div>
     <select id="trainingSelect" class="visually-hidden" aria-hidden="true" tabindex="-1"><option value="">Séance en cours</option></select>
     <div id="trainingList" class="training-grid" role="group" aria-label="Séances disponibles"></div>
-    <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><div class="picker-actions">
+    <div class="picker-footer"><span id="importStatus" role="status" aria-live="polite"></span><button id="startFree" class="free-start">▶ Séance libre · réglages sur le tapis</button><div class="picker-actions">
      <button id="editProgram" disabled>Modifier</button>
      <button id="renameTraining" disabled>Renommer</button>
      <label class="picker-import">Importer<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml" aria-label="Importer une séance XML"></label>
@@ -416,7 +421,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">Version 2.2</p>
+  <p class="version">Version 2.3</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -439,7 +444,7 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
 <div id="history" hidden>
  <section class="picker-section">
   <div class="picker-heading"><h2>Historique des séances</h2><span class="picker-count" id="historyCount"></span></div>
-  <p class="history-status">Séances enregistrées sur cet appareil. Les performances affichées concernent uniquement les efforts.</p>
+  <p class="history-status">Séances enregistrées sur cet appareil. Pour les séances programmées, les performances concernent uniquement les efforts.</p>
   <p id="historyStatus" class="history-status" role="status" aria-live="polite"></p>
   <div id="historyList" class="history-list"></div>
   <button id="historyBack">Retour au programme</button>
@@ -447,8 +452,9 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
 </div>
 <div id="run" hidden>
  <section class="run-timer"><h2 id="step" style="text-align:center"></h2><div class="big" id="left"></div></section>
- <section class="run-plot-card"><h2>Profil de la séance</h2><div id="runPlot" class="run-plot"></div>
-  <div class="legend"><span><i></i>Vitesse (km/h)</span><span><i class="grade-key"></i>Pente (%)</span><span><i class="hr-key"></i>FC (bpm)</span><span><i class="play-key"></i>Vous êtes ici</span></div></section>
+ <section class="run-plot-card preview-card"><h2>Profil de la séance</h2><div id="runPlot" class="run-plot"></div>
+  <div class="legend" id="runLegend"><span><i></i>Vitesse (km/h)</span><span><i class="grade-key"></i>Pente (%)</span><span><i class="hr-key"></i>FC (bpm)</span><span><i class="play-key"></i>Vous êtes ici</span></div>
+  <div class="result-legend" id="freeLegend" hidden><span><i></i>Vitesse (km/h)</span><span><i class="elevation-key"></i>Dénivelé cumulé (m)</span><span><i class="heart-key"></i>FC (bpm)</span></div></section>
  <section class="run-values current-values" aria-label="Étape actuelle">
   <div class="run-value-grid">
    <div class="run-value"><span>Vitesse (km/h)</span><strong id="spd"></strong><small id="pace"></small></div>
@@ -479,15 +485,17 @@ body.history-detail #history{--bg:#e9eef0;--card:#fff;--ink:#14262e;--mut:#566a7
  <section class="end-card" id="endCard">
   <div class="end-heading"><h2>Séance terminée</h2><p id="resultName"></p></div>
   <p id="endControlStatus" role="alert"></p>
-  <h3>Performances des efforts</h3>
+  <h3 id="resultHeading">Performances des efforts</h3>
   <div class="metrics result-metrics">
-   <div class="metric"><span>Temps d’effort</span><strong id="resultTime"></strong></div>
-   <div class="metric"><span>Distance d’effort</span><strong id="resultDistance"></strong></div>
+   <div class="metric"><span id="resultTimeLabel">Temps d’effort</span><strong id="resultTime"></strong></div>
+   <div class="metric"><span id="resultDistanceLabel">Distance d’effort</span><strong id="resultDistance"></strong></div>
    <div class="metric"><span>Allure moyenne</span><strong id="resultAvgPace"></strong></div>
+   <div class="metric" id="freeAvgSpeedMetric" hidden><span>Vitesse moyenne</span><strong id="freeAvgSpeed"></strong></div>
+   <div class="metric" id="freeElevationMetric" hidden><span>Dénivelé cumulé</span><strong id="freeElevation"></strong></div>
    <div class="metric"><span>FC moyenne</span><strong id="resultAvgHeartRate"></strong></div>
    <div class="metric"><span>FC max.</span><strong id="resultMaxHeartRate"></strong></div>
   </div>
-  <h3>Bilan par effort</h3>
+  <h3 id="effortHeading">Bilan par effort</h3>
   <p id="effortStatus" class="effort-note" role="status"></p>
   <div class="effort-table-wrap"><table class="effort-table" id="effortTable" hidden>
    <thead><tr><th>Étape</th><th>Durée</th><th>Distance</th><th>Vitesse moy.</th><th>FC moy.</th><th>FC max.</th></tr></thead>
@@ -769,11 +777,27 @@ function stopTreadmill(){
  cmd([8,1]);status('Commande d’arrêt envoyée au tapis.')
 }
 function data(e){const d=e.target.value,f=d.getUint16(0,true);let o=2;const m={...M,t:Date.now()};
- if(!(f&1)){m.v=d.getUint16(o,true)/100;o+=2}if(f&2)o+=2;if(f&4)o+=3;if(f&8)m.i=d.getInt16(o,true)/10;M=m}
+ if(!(f&1)){m.v=d.getUint16(o,true)/100;m.vAt=m.t;m.vHistory=[...(M?.vHistory||[]),{t:m.t,value:m.v}].filter(s=>m.t-s.t<6000);o+=2}if(f&2)o+=2;if(f&4)o+=3;if(f&8){m.i=d.getInt16(o,true)/10;m.iAt=m.t;m.iHistory=[...(M?.iHistory||[]),{t:m.t,value:m.i}].filter(s=>m.t-s.t<6000)}M=m}
 const fresh=()=>M&&Date.now()-M.t<3000?M:null;
+function freeMeasurement(m,at){
+ function value(key){
+  if(!m)return null;
+  const history=m[`${key}History`];
+  if(history){
+   for(let i=history.length-1;i>=0;i--){const sample=history[i];if(sample.t<=at)return at-sample.t<3000?sample.value:null}
+   return null
+  }
+  return Number.isFinite(m[key])&&at>=m[`${key}At`]&&at-m[`${key}At`]<3000?m[key]:null
+ }
+ return {
+  speed:value('v'),
+  incline:value('i')
+ }
+}
 function treadmillDisconnected(){
  if(treadmillData)treadmillData.removeEventListener('characteristicvaluechanged',data);
- cp=null;M=null;treadmillData=null;status('Tapis déconnecté');if(S?.autoControl)controlWarning()
+ cp=null;M=null;treadmillData=null;status('Tapis déconnecté');if(S?.autoControl)controlWarning();
+ if(S?.free&&treadmillDevice)scheduleTreadmillRetry(()=>connectTreadmill(treadmillDevice))
 }
 function scheduleTreadmillRetry(action){
  clearTimeout(treadmillRetry);
@@ -801,7 +825,7 @@ async function connectTreadmill(dev){
   let control=null;
   try{control=await sv.getCharacteristic(0x2AD9);await control.startNotifications()}catch{control=null}
   if(!dev.gatt.connected)throw Error('Le tapis a été déconnecté.');
-  treadmillData=td;cp=control;if(cp)cmd([0]);
+  treadmillData=td;cp=control;if(cp&&!S?.free)cmd([0]);
   status('Connecté à '+(dev.name||'votre tapis')+(cp?'':' (lecture seule)')+treadmillStorageWarning)
  }catch(e){
   if(td)td.removeEventListener('characteristicvaluechanged',data);
@@ -895,7 +919,7 @@ function spokenDuration(seconds){
 function voicePause(paused){if('speechSynthesis'in window)paused?speechSynthesis.pause():speechSynthesis.resume()}
 const wake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(S&&!document.hidden)wake()});
-const view=v=>{['edit','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('ending',v==='end')};
+const view=v=>{['edit','history','run','end'].forEach(i=>$(i).hidden=i!=v);document.body.classList.remove('history-detail');document.body.classList.toggle('running',v==='run');document.body.classList.toggle('free-running',v==='run'&&!!S?.free);document.body.classList.toggle('ending',v==='end')};
 function buildRunPlot(){
  const total=S.q.reduce((t,p)=>t+p.t,0),left=75,width=850,top=40,base=325,height=base-top;
  const maxSpeed=Math.max(16,Math.ceil(Math.max(...S.q.map(p=>p.s))/4)*4);
@@ -966,20 +990,47 @@ function startSession(autoControl){
  $('startStatus').textContent='';
  $('runControlStatus').textContent='';
  $('endControlStatus').textContent='';
+ $('nextStep').hidden=false;$('skip').hidden=false;$('runLegend').hidden=false;$('freeLegend').hidden=true;
  try{ac=new AudioContext()}catch{}
  S={q,k:0,el:0,T:0,D:0,U:0,last:Date.now(),t0:Date.now(),clock:Date.now(),paused:false,pts:[],laps:[],announcedNext:false,autoControl,name:$('name').value.trim()||'Séance'};
  lap();point();buildRunPlot();view('run');wake();if($('voiceEnabled').checked)speakSegment(q[0],'Début');timer=setInterval(tick,250);draw()
 }
 $('start').onclick=()=>startSession(true);
 $('startManual').onclick=()=>startSession(false);
+$('startFree').onclick=()=>{
+ if(pendingHistoryResult){result=pendingHistoryResult;resultFromHistory=false;showEnd();$('historySaveStatus').textContent='Enregistrez d’abord la séance précédente dans l’historique.';return}
+ if(!treadmillData||!treadmillDevice?.gatt.connected||freeMeasurement(M,Date.now()).speed===null){
+  $('startStatus').textContent='Connectez le tapis et attendez la réception de sa vitesse pour démarrer une séance libre.';return
+ }
+ $('startStatus').textContent='';$('runControlStatus').textContent='';$('endControlStatus').textContent='';
+ $('nextStep').hidden=true;$('skip').hidden=true;$('runLegend').hidden=true;$('freeLegend').hidden=false;
+ const now=Date.now();
+ S={free:true,autoControl:false,T:0,D:0,U:0,last:now,t0:now,clock:now,paused:false,pts:[],laps:[{start:now,from:0,T:0,D:0,type:'effort'}],missingSpeed:0,missingIncline:0,name:'Séance libre'};
+ point();view('run');wake();timer=setInterval(tick,250);draw()
+};
 function lap(){send();S.laps.push({start:S.clock,from:S.pts.length,T:0,D:0,type:stepType(S.q[S.k])})}
 function point(){
+ if(S.free){
+  const m=freeMeasurement(M,Date.now()),speed=S.paused?0:m.speed===null?null:m.speed/3.6;
+  S.pts.push({time:S.clock,elapsed:S.T,d:S.D,distanceKnown:!S.missingSpeed,a:S.missingSpeed||S.missingIncline?null:100+S.U,e:S.missingSpeed||S.missingIncline?null:S.U,v:speed,hr:freshHeartRate(),paused:S.paused});return
+ }
  const measured=fresh(),speed=S.paused?0:(measured?.v??S.q[Math.min(S.k,S.q.length-1)].s)/3.6;
  S.pts.push({time:S.clock,elapsed:S.T,d:S.D,a:100+S.U,e:S.U,v:speed,hr:freshHeartRate(),paused:S.paused})
 }
 function tick(){
  if(!S)return;
  const now=Date.now();let dt=(now-S.last)/1000;S.last=now;if(S.paused){S.clock+=dt*1000;return}
+ if(S.free){
+  while(dt>0){
+   const h=Math.min(dt,1),m=freeMeasurement(M,now-dt*1000+h*500),L=S.laps[0];
+   const d=m.speed===null?0:m.speed/3.6*h;
+   S.clock+=h*1000;S.T+=h;S.D+=d;L.T+=h;L.D+=d;
+   if(m.speed===null)S.missingSpeed+=h;
+   if(m.speed===null||m.incline===null)S.missingIncline+=h;else S.U+=d*Math.max(0,m.incline)/100;
+   dt-=h;if(S.clock-S.pts.at(-1).time>=999)point()
+  }
+  draw();return
+ }
  while(dt>0&&S){const p=S.q[S.k],h=Math.min(dt,p.t-S.el,1),m=fresh(),d=(m?.v??p.s)/3.6*h,L=S.laps.at(-1),before=p.t-S.el;
   S.clock+=h*1000;S.el+=h;S.T+=h;S.D+=d;S.U+=d*Math.max(0,m?.i??p.i)/100;L.T+=h;L.D+=d;dt-=h;
   const upcoming=S.q[S.k+1],lead=+$('voiceLead').value;
@@ -992,7 +1043,20 @@ function advance(){
  if(upcoming&&!S.announcedNext)speakSegment(upcoming);
  S.k++;S.el=0;S.announcedNext=false;if(S.k>=S.q.length)return finish();lap()
 }
-function draw(){const p=S.q[S.k],n=S.q[S.k+1];
+function draw(){
+ if(S.free){
+  const m=freeMeasurement(M,Date.now());
+  $('step').textContent='Séance libre';$('left').textContent=mmss(S.T).padStart(5,'0');
+  $('spd').textContent=m.speed===null?'—':m.speed.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  $('pace').textContent=m.speed===null?'—':pace(m.speed);$('inc').textContent=m.incline===null?'—':m.incline;
+  $('elapsed').textContent=mmss(S.T);$('distance').textContent=formatDistance(S.D);$('elevation').textContent=Math.round(S.U)+' m';
+  $('heartRate').textContent=freshHeartRate()?`${freshHeartRate()} bpm`:'—';
+  $('meas').textContent=m.speed===null?'Vitesse du tapis indisponible : la distance ne peut pas être enregistrée.':m.incline===null?'Pente non transmise : dénivelé incomplet.':'';
+  $('runControlStatus').textContent=S.missingSpeed?'Connexion ou vitesse interrompue : distance et allure seront incomplètes.':S.missingIncline?'Pente non transmise : dénivelé incomplet.':'';
+  if(S.plotPoints!==S.pts.length){drawResultPlot(S,'runPlot',true);S.plotPoints=S.pts.length}
+  $('pause').textContent=S.paused?'Reprendre':'Pause';return
+ }
+ const p=S.q[S.k],n=S.q[S.k+1];
  $('step').textContent=`${p.name} (${S.k+1}/${S.q.length})`;$('left').textContent=mmss(Math.ceil(p.t-S.el)).padStart(5,'0');
  $('next').textContent=n?`Ensuite : ${n.name}`:'Dernière étape';
  $('nextStep').classList.toggle('is-last',!n);
@@ -1030,7 +1094,7 @@ $('stop').onclick=()=>{if($('stop').textContent!='Confirmer la fin'){$('stop').t
 let result=load('result',null),resultFromHistory=false,pendingHistoryResult=null;
 function finish(){clearInterval(timer);voicePause(true);if('speechSynthesis'in window)speechSynthesis.cancel();try{lock?.release()}catch{}
  stopTreadmill();
- result={id:crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,gps:$('gps').checked,pos:$('pos').value};S=null;
+ result={id:crypto.randomUUID(),name:S.name,t0:S.t0,T:S.T,D:S.D,U:S.U,pts:S.pts,laps:S.laps,gps:$('gps').checked,pos:$('pos').value,...(S.free?{free:true,missingSpeed:S.missingSpeed,missingIncline:S.missingIncline}:{})};S=null;
  resultFromHistory=false;pendingHistoryResult=result;showEnd();savePendingHistory()}
 function openHistoryDb(){
  return new Promise((resolve,reject)=>{
@@ -1098,7 +1162,7 @@ async function showHistory(){
    const stats=effortStats(session),card=document.createElement('button');card.className='history-card';
    const title=document.createElement('strong'),date=document.createElement('span'),summary=document.createElement('small');
    title.textContent=session.name||'Séance';date.textContent=new Date(session.t0).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
-   summary.textContent=stats&&stats.efforts.length?`${stats.efforts.length} effort${stats.efforts.length===1?'':'s'} · ${mmss(stats.duration)} · ${formatDistance(stats.distance)} · FC moy. ${averageRate(stats.rates)}`:
+   summary.textContent=session.free?`Séance libre · ${mmss(session.T)} · ${formatDistance(session.D)}${session.missingSpeed?' (distance incomplète)':''} · FC moy. ${averageRate(stats?.rates||[])}`:stats&&stats.efforts.length?`${stats.efforts.length} effort${stats.efforts.length===1?'':'s'} · ${mmss(stats.duration)} · ${formatDistance(stats.distance)} · FC moy. ${averageRate(stats.rates)}`:
     stats?'Aucun effort enregistré':'Détail des efforts indisponible pour cette ancienne séance.';
    card.setAttribute('aria-pressed','false');
    card.append(title,date,summary);card.onclick=()=>{
@@ -1125,11 +1189,11 @@ $('deleteHistory').onclick=deleteHistorySession;
 function resultPoints(r){
  return (r.pts||[]).map(p=>({
   t:Number.isFinite(p.elapsed)?p.elapsed:Math.max(0,(p.time-r.t0)/1000),
-  speed:Math.max(0,(+p.v||0)*3.6),
-  elevation:Math.max(0,Number.isFinite(p.e)?p.e:(+p.a||100)-100),
+  speed:r.free&&p.v===null?null:Math.max(0,(+p.v||0)*3.6),
+  elevation:r.free&&p.e===null?null:Math.max(0,Number.isFinite(p.e)?p.e:(+p.a||100)-100),
   heartRate:Number.isFinite(p.hr)&&p.hr>0?p.hr:null,
   paused:!!p.paused
- })).filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.speed)&&Number.isFinite(p.elevation))
+ })).filter(p=>Number.isFinite(p.t))
 }
 function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').checked,previewOptions={}){
  const showHeartRate=includeHeartRate,showElevation=target!=='previewPlot'||previewOptions.showElevation;
@@ -1145,8 +1209,9 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
  const ySpeed=v=>top+h-(v/maxSpeed)*h,yElevation=v=>top+h-(v/maxElevation)*h;
  const yGrade=v=>top+h-(v/maxGrade)*h;
  const yHeartRate=v=>top+h-(v/maxHeartRate)*h;
- const speedPath=pts.map((p,i)=>`${i?'L':'M'}${x(p.t).toFixed(1)} ${ySpeed(p.speed).toFixed(1)}`).join(' ');
- const elevationPath=showElevation?pts.map((p,i)=>`${i?'L':'M'}${x(p.t).toFixed(1)} ${yElevation(p.elevation).toFixed(1)}`).join(' '):'';
+ const linePath=(key,y)=>{let drawing=false;return pts.map(p=>{if(p[key]===null){drawing=false;return ''}const part=`${drawing?'L':'M'}${x(p.t).toFixed(1)} ${y(p[key]).toFixed(1)}`;drawing=true;return part}).join(' ')};
+ const speedPath=linePath('speed',ySpeed);
+ const elevationPath=showElevation?linePath('elevation',yElevation):'';
  const gradeBars=showGrade?gradeSegments.filter(p=>p.grade>0).map(p=>{
   const x1=x(p.start),x2=x(p.end),y=yGrade(p.grade);
   return `<rect x="${x1.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,x2-x1-2).toFixed(1)}" height="${(top+h-y).toFixed(1)}" fill="var(--plot-grade)" opacity=".5"/>`
@@ -1168,7 +1233,7 @@ function drawResultPlot(r,target='resultPlot',includeHeartRate=$('showHr').check
  if(target==='resultPlot'){
   $('heartLegend').hidden=!showHeartRate;
   $('heartPlotStatus').textContent=showHeartRate&&!hasHeartRate?'Aucune donnée de fréquence cardiaque enregistrée pour cette séance.':''
- }else{
+ }else if(target==='previewPlot'){
   $('previewElevationLegend').hidden=!showElevation;
   $('previewGradeLegend').hidden=!showGrade
  }
@@ -1221,17 +1286,25 @@ function showEnd(){
  if(resultFromHistory)$('endControlStatus').textContent='';
  if(resultFromHistory){$('history').hidden=false;document.body.classList.add('history-detail')}
  const stats=effortStats(result),hasEfforts=!!stats?.efforts.length;
- const averagePace=hasEfforts&&stats.distance>0?stats.duration/(stats.distance/1000):0;
+ const averagePace=hasEfforts&&stats.distance>0&&!result.missingSpeed?stats.duration/(stats.distance/1000):0;
+ $('resultHeading').textContent=result.free?'Bilan de la séance':'Performances des efforts';
+ $('resultTimeLabel').textContent=result.free?'Durée totale':'Temps d’effort';
+ $('resultDistanceLabel').textContent=result.free?'Distance totale':'Distance d’effort';
+ $('effortHeading').hidden=!!result.free;
+ $('freeAvgSpeedMetric').hidden=$('freeElevationMetric').hidden=!result.free;
+ $('freeAvgSpeed').textContent=result.free&&result.T>0&&!result.missingSpeed?`${(result.D/result.T*3.6).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})} km/h`:'—';
+ $('freeElevation').textContent=result.free&&Number.isFinite(result.U)?`${Math.round(result.U)} m${result.missingIncline?' (incomplet)':''}`:'—';
  $('resultName').textContent=`${result.name||'Séance'} · ${new Date(result.t0).toLocaleDateString('fr-FR')}`;
  $('resultTime').textContent=hasEfforts?mmss(stats.duration):'—';
  $('resultDistance').textContent=hasEfforts?formatDistance(stats.distance):'—';
  $('resultAvgPace').textContent=averagePace?mmss(averagePace)+' /km':'—';
  $('resultAvgHeartRate').textContent=hasEfforts?averageRate(stats.rates):'—';
  $('resultMaxHeartRate').textContent=hasEfforts?maximumRate(stats.rates):'—';
- $('effortStatus').textContent=!stats?'Le type des étapes n’a pas été enregistré pour cette ancienne séance. Le bilan par effort est indisponible.':
+ $('effortStatus').textContent=result.free?(result.missingSpeed?'La vitesse a été interrompue : distance incomplète et allure moyenne indisponible.':'')+(result.missingIncline?' Le dénivelé est incomplet car les mesures de vitesse ou de pente manquent.':''):
+  !stats?'Le type des étapes n’a pas été enregistré pour cette ancienne séance. Le bilan par effort est indisponible.':
   !hasEfforts?'Aucun effort réalisé dans cette séance.':'Les valeurs affichées concernent uniquement les étapes Effort. La vitesse peut être estimée si le tapis ne transmet pas de mesure.';
- $('effortTable').hidden=!hasEfforts;$('effortRows').innerHTML='';
- if(hasEfforts)stats.efforts.forEach((effort,index)=>{
+ $('effortTable').hidden=!hasEfforts||!!result.free;$('effortRows').innerHTML='';
+ if(hasEfforts&&!result.free)stats.efforts.forEach((effort,index)=>{
   const row=document.createElement('tr');
   [`Effort ${index+1}`,mmss(effort.duration),formatDistance(effort.distance),
    `${(effort.distance/effort.duration*3.6).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})} km/h`,
@@ -1251,8 +1324,9 @@ function tcx(r){
  const iso=t=>new Date(t).toISOString(),[la,lo]=r.pos.split(',').map(Number),R=400/(2*Math.PI);
  const pos=d=>{if(!r.gps)return'';const a=d/R,y=(la||50.24522)+R*Math.sin(a)/111320,x=(lo||3.64779)+R*Math.cos(a)/(111320*Math.cos((la||50.24522)*Math.PI/180));return`<Position><LatitudeDegrees>${y.toFixed(7)}</LatitudeDegrees><LongitudeDegrees>${x.toFixed(7)}</LongitudeDegrees></Position>`};
  const laps=r.laps.map((l,k)=>{const end=r.laps[k+1]?.from??r.pts.length,pts=r.pts.slice(l.from,end);
-  return`<Lap StartTime="${iso(l.start)}"><TotalTimeSeconds>${l.T.toFixed(1)}</TotalTimeSeconds><DistanceMeters>${l.D.toFixed(1)}</DistanceMeters><Calories>0</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${pts.map(p=>`<Trackpoint><Time>${iso(p.time)}</Time>${pos(p.d)}<AltitudeMeters>${p.a.toFixed(2)}</AltitudeMeters><DistanceMeters>${p.d.toFixed(1)}</DistanceMeters>${p.hr?`<HeartRateBpm><Value>${p.hr}</Value></HeartRateBpm>`:''}<Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>${p.v.toFixed(2)}</Speed></TPX></Extensions></Trackpoint>`).join('')}</Track></Lap>`}).join('');
- return`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Activities><Activity Sport="Running"><Id>${iso(r.t0)}</Id>${laps}<Creator xsi:type="Device_t"><Name>Tapis fractionne with barometer</Name><UnitId>0</UnitId><ProductID>0</ProductID><Version><VersionMajor>1</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator></Activity></Activities></TrainingCenterDatabase>`}
+  return`<Lap StartTime="${iso(l.start)}"><TotalTimeSeconds>${l.T.toFixed(1)}</TotalTimeSeconds><DistanceMeters>${l.D.toFixed(1)}</DistanceMeters><Calories>0</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${pts.map(p=>`<Trackpoint><Time>${iso(p.time)}</Time>${p.distanceKnown===false?'':pos(p.d)}${Number.isFinite(p.a)?`<AltitudeMeters>${p.a.toFixed(2)}</AltitudeMeters>`:''}${p.distanceKnown===false?'':`<DistanceMeters>${p.d.toFixed(1)}</DistanceMeters>`}${p.hr?`<HeartRateBpm><Value>${p.hr}</Value></HeartRateBpm>`:''}${Number.isFinite(p.v)?`<Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>${p.v.toFixed(2)}</Speed></TPX></Extensions>`:''}</Trackpoint>`).join('')}</Track></Lap>`}).join('');
+ const notes=r.free&&(r.missingSpeed||r.missingIncline)?'<Notes>Mesures incomplètes : vitesse ou pente indisponible pendant la séance.</Notes>':'';
+ return`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Activities><Activity Sport="Running"><Id>${iso(r.t0)}</Id>${laps}${notes}<Creator xsi:type="Device_t"><Name>Tapis fractionne with barometer</Name><UnitId>0</UnitId><ProductID>0</ProductID><Version><VersionMajor>1</VersionMajor><VersionMinor>0</VersionMinor></Version></Creator></Activity></Activities></TrainingCenterDatabase>`}
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tcx(result)],{type:'application/xml'}));
  a.download='tapis-'+new Date(result.t0).toISOString().slice(0,16).replace(/[T:]/g,'-')+'.tcx';a.click();$('msg').textContent='Fichier enregistré dans les téléchargements.'};
 rows();saved();
