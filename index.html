@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v2.8</title>
+<title>Fractionné tapis v2.9</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -343,7 +343,7 @@ body.running.free-running .free-heart{grid-area:heart}
 body.running.free-running .current-values,body.running.free-running .current-values .run-value-grid,body.running.free-running .free-speed{display:contents}
 body.running.free-running .free-speed-value,body.running.free-running .free-pace-value{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
 body.running.free-running .free-speed-value{grid-area:speed;position:relative}
-body.running.free-running .free-pace-value{grid-area:pace;position:relative}
+body.running.free-running .free-pace-value{grid-area:pace}
 body.running.free-running .free-incline{grid-area:incline}
 body.running.free-running .free-pace-label{display:block}
 body.running.free-running #pace{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap}
@@ -478,7 +478,7 @@ body.history-detail #history{color:var(--ink)}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">Version 2.8</p>
+  <p class="version">Version 2.9</p>
  </div>
  <div id="programEditor" hidden>
   <section>
@@ -538,7 +538,7 @@ body.history-detail #history{color:var(--ink)}
  </dialog>
  <section class="run-values current-values" aria-label="Étape actuelle">
   <div class="run-value-grid">
-   <div class="run-value free-speed"><div class="free-speed-value"><span>Vitesse (km/h)</span><strong id="spd"></strong><button type="button" class="free-speed-open" id="openSpeedFromSpeed" aria-label="Modifier la vitesse"></button></div><div class="free-pace-value"><span class="free-pace-label">Allure (min/km)</span><small id="pace"></small><button type="button" class="free-speed-open" id="openSpeedFromPace" aria-label="Modifier la vitesse depuis l’allure"></button></div></div>
+   <div class="run-value free-speed"><div class="free-speed-value"><span>Vitesse (km/h)</span><strong id="spd"></strong><button type="button" class="free-speed-open" id="openSpeedFromSpeed" aria-label="Modifier la vitesse"></button></div><div class="free-pace-value"><span class="free-pace-label">Allure (min/km)</span><small id="pace"></small></div></div>
    <div class="run-value free-incline"><span>Pente (%)</span><strong id="inc"></strong></div>
   </div>
  </section>
@@ -1303,7 +1303,6 @@ function openFreeSpeed(){
  $('freeSpeedControls').showModal()
 }
 $('openSpeedFromSpeed').onclick=openFreeSpeed;
-$('openSpeedFromPace').onclick=openFreeSpeed;
 $('cancelFreeSpeed').onclick=()=>$('freeSpeedControls').close();
 $('freeSpeedControls').oncancel=event=>{if(freeSpeedBusy)event.preventDefault()};
 $('freeSpeedControls').onclose=()=>{if(S?.free&&$('freeSpeedStatus').textContent)$('runSpeedStatus').textContent=$('freeSpeedStatus').textContent};
