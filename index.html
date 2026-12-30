@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v1.16</title>
+<title>Fractionné tapis v1.17</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -216,7 +216,7 @@ body.ending .end-actions{background:var(--card)}
 </head>
 <body>
 <main>
-<h1>Fractionné Run500 <small>v1.16</small></h1>
+<h1>Fractionné Run500 <small>v1.17</small></h1>
 <button id="installApp" hidden>Installer l’application</button>
 <div id="edit">
  <section><button id="bt">Connecter le tapis</button> <label style="display:inline"><input id="ctl" type="checkbox" checked style="min-height:0;width:auto"> Régler le tapis automatiquement</label><p id="bts" role="status">Tapis non connecté</p></section>
@@ -268,7 +268,7 @@ body.ending .end-actions{background:var(--card)}
    <select id="voiceLead"><option value="3">3 secondes avant</option><option value="5" selected>5 secondes avant</option><option value="10">10 secondes avant</option></select>
   </label><span id="voiceStatus" role="status"></span>
  </div></section>
- <section><label><span><input id="gps" type="checkbox" checked style="min-height:0"> Ajouter une piste virtuelle de 400 m (aide Strava à garder le dénivelé)</span></label>
+ <section><label><span><input id="gps" type="checkbox" style="min-height:0"> Ajouter une piste virtuelle de 400 m (déconseillé : Garmin remplace alors l’altitude de la séance par celle de la carte, qui est plate)</span></label>
   <label>Position de la piste · Stade Jouhanisson, Le Quesnoy (latitude, longitude)<input id="pos" value="50.24522, 3.64779" style="width:260px"></label></section>
 </div>
 <div id="run" hidden>

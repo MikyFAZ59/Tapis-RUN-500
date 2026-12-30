@@ -21,6 +21,10 @@ Le panneau **Programme** est replié par défaut ; dépliez-le pour modifier les
 
 Le dernier programme en cours de modification peut être récupéré avec **Reprendre le dernier programme**. Les modifications du programme doivent être enregistrées pour mettre à jour la séance dans la bibliothèque.
 
+## Export TCX et dénivelé
+
+Par défaut, le fichier TCX ne contient aucune position GPS : Garmin Connect conserve ainsi l'altitude calculée par l'application (pente × distance) et affiche le bon dénivelé positif. La case **piste virtuelle**, décochée par défaut, ajoute une piste de 400 m ; Garmin remplace alors l'altitude par celle de la carte, qui est plate, et le dénivelé affiché est faux.
+
 ## Versions
 
-La version actuelle est la 1.16. La [version 1.15](./index.v1.15.html) reste accessible dans le navigateur ; l’application installée ouvre la version actuelle.
+La version actuelle est la 1.17. La [version 1.16](./index.v1.16.html) reste accessible dans le navigateur ; l’application installée ouvre la version actuelle.
