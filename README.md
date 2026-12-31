@@ -55,4 +55,4 @@ Seule la dernière séance de l'ancienne version peut être récupérée : les t
 
 ## Versions
 
-La version actuelle est la 2.11. La [version 1.16](./index.v1.16.html) reste accessible dans le navigateur ; l’application installée ouvre la version actuelle. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.
+La version actuelle est la 2.12. L’export TCX ne contient plus de position GPS par défaut : Garmin Connect conserve ainsi l’altitude calculée par l’application et affiche le bon dénivelé positif ; la case « piste virtuelle », décochée par défaut, fait remplacer l’altitude par celle de la carte (plate) et fausse le dénivelé. La [version 1.16](./index.v1.16.html) reste accessible dans le navigateur ; l’application installée ouvre la version actuelle. Les graphiques cardiaques utilisent une échelle démarrant à 80 bpm et se terminant 20 bpm au-dessus de la fréquence maximale relevée.

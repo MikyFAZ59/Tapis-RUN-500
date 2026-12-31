@@ -2,7 +2,7 @@
 <html lang="fr" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>Fractionné tapis v2.11</title>
+<title>Fractionné tapis v2.12</title>
 <meta name="claude:search" content="Application tablette de fractionné : séances XML, tapis Bluetooth FTMS, ceinture cardiaque Bluetooth, synthèse vocale et export TCX.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14262e">
@@ -456,7 +456,7 @@ body.history-detail #history{color:var(--ink)}
       <select id="voiceLead" aria-label="Délai avant le prochain segment"><option value="3">3 secondes avant</option><option value="5">5 secondes avant</option><option value="10" selected>10 secondes avant</option></select>
       <span id="voiceStatus" role="status"></span>
      </div>
-     <div class="gps-settings"><label><span><input id="gps" type="checkbox" checked style="min-height:0;width:auto"> Ajouter une piste virtuelle de 400 m (aide Strava à garder le dénivelé)</span></label>
+     <div class="gps-settings"><label><span><input id="gps" type="checkbox" style="min-height:0;width:auto"> Ajouter une piste virtuelle de 400 m (déconseillé : Garmin remplace alors l’altitude de la séance par celle de la carte, qui est plate)</span></label>
       <label>Position de la piste · Stade Jouhanisson, Le Quesnoy (latitude, longitude)<input id="pos" value="50.24522, 3.64779" style="width:260px"></label></div>
      <div class="run-options"><label>Thème <select id="theme"><option value="dark">Sombre</option><option value="light">Clair</option><option value="auto">Auto (appareil)</option></select></label></div>
      <p id="themeStatus" class="home-status" role="status"></p>
@@ -464,7 +464,7 @@ body.history-detail #history{color:var(--ink)}
    </section>
   </div>
   <section class="history-entry"><div><h2>Historique des séances</h2><p>Retrouve tes séances et les performances de tes efforts sur cet appareil.</p></div><button id="openHistory">Voir l’historique</button></section>
-  <p class="version">Version 2.11</p>
+  <p class="version">Version 2.12</p>
  </div>
  <div id="programEditor" hidden>
   <section>
